@@ -18,7 +18,7 @@
     "@ainra/sdk": "0.10.2",
     "@hono/node-server": "2.1.11",
     "@noble/curves": "1.9.7",
-    "@noble/post-quantum": "0.2.1",
+    "@noble/post-quantum": "0.8.0",
     "hono": "4.13.23"
   },
   "devDependencies": {
