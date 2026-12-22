@@ -1,0 +1,13 @@
+# Gatecheck
+
+> Whoever owns the code says what an AI tool may do in it. Gatecheck holds the tool to that. Open source (Apache-2.0), in test mode. Only its two makers have used it.
+
+The self-test, on your own machine: `git clone https://github.com/JacobJandon/gatecheck && cd gatecheck && node gatecheck.mjs try`
+
+## Pages
+
+- [Docs](https://jacobjandon.github.io/gatecheck/docs.html): how to try it, how to set an answer, how we counted, what it does not do
+- [The code](https://github.com/JacobJandon/gatecheck)
+- [Everything that does not work yet](https://github.com/JacobJandon/gatecheck/blob/main/docs/what-does-not-work-yet.md)
+- [What we measured](https://github.com/JacobJandon/gatecheck/blob/main/BENCHMARKS.md)
+- [Check a signed record](https://jacobjandon.github.io/gatecheck/verify.html): works with the network off

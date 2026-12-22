@@ -1,0 +1,5 @@
+Contact: https://github.com/JacobJandon/gatecheck/security/advisories/new
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: en
+Canonical: https://jacobjandon.github.io/gatecheck/.well-known/security.txt
+Policy: https://github.com/JacobJandon/gatecheck/blob/main/SECURITY.md
