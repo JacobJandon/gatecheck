@@ -21,7 +21,7 @@ try { localStorage.setItem(KEY, "1"); } catch (e) { /* private mode: it plays ag
 cover = document.createElement("canvas"); cover.className = "intro-cover"; cover.setAttribute("aria-hidden", "true"); g = cover.getContext("2d"); if (!g) return end();
 var W = root.clientWidth, H = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
 cover.width = Math.round(W * dpr); cover.height = Math.round((H + 2) * dpr); cover.style.height = H + 2 + "px"; hero.insertBefore(cover, title);
-var under = title.getBoundingClientRect().bottom, R = Math.max(24, Math.min(112, Math.max(50, Math.min(W, H) * 0.12), (H - under) * 0.24)), LINE = R * 9 / 13, DOT = R * 4.5 / 13, GAP = 0.6765;
+var under = title.getBoundingClientRect().bottom, R = Math.max(22, Math.min(96, Math.max(44, Math.min(W, H) * 0.102), (H - under) * 0.21)), LINE = R * 9 / 13, DOT = R * 4.5 / 13, GAP = 0.6765;
 var X = W / 2, Y = under + (H - under) * 0.46, WALL = X + R + LINE / 2 + DOT + 3, FAR = Math.hypot(Math.max(X, W - X), Math.max(Y, H - Y)) + 40, t = 0, last = 0;
 function part(t, a, b) { return Math.max(0, Math.min(1, (t - a) / (b - a))); }
 function soft(u) { return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(2 - 2 * u, 3) / 2; }
