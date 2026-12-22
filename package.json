@@ -22,8 +22,8 @@
     "hono": "4.13.27"
   },
   "devDependencies": {
-    "@types/node": "22.20.5",
-    "playwright-core": "1.56.1",
+    "@types/node": "22.20.8",
+    "playwright-core": "1.66.1",
     "typescript": "5.9.3"
   }
 }
