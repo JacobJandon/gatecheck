@@ -435,14 +435,14 @@ How to print them, and the nine sessions run by run, are on [what is in it](what
 
 - **Not published as a package.** There is no `npm install` for it; you run it from a copy of this repository.
   Version 0.1.0 has no tag and no release.
-- **The workflows are new.** `.github/workflows/ci.yml` and `codeql.yml` were written and read, and had run on no host
-  before this repository was published. Their steps, but for CodeQL, were run by hand on our laptop.
+- **The workflows are new.** `.github/workflows/ci.yml` and `codeql.yml` ran on GitHub for the first time on 22 December
+  2026, the day this repository was published. Both passed. Before that the tests had run on our laptop only.
 - **Static analysis is thin.** `npm run lint:security` runs a few rules of our own with Semgrep. A clean run
-  shows that none of those shapes is in the code, and no more. CodeQL had not run on this code before that day. The fuzz test
+  shows that none of those shapes is in the code, and no more. CodeQL first ran on this code on 22 December 2026. The fuzz test
   (`gate/test/fuzz.test.ts`) makes a few hundred small changes from a fixed seed to two logs and one record; it is
   not guided by coverage, and it does not reach the hook's reading of a call, the witness server or the page.
 - **What leaves your machine was checked by our own tests only,** on one machine. The tests run calls we built by
   hand, and the trap they use sees only what goes through Node's own modules. See
   [what leaves your machine](what-leaves-your-machine.md).
-- **Reporting a weakness in private** works only once the repository is public on GitHub: `SECURITY.md` names the
-  "Report a vulnerability" button there. Until then there is no private route.
+- **Reporting a weakness in private** needs a GitHub account: `SECURITY.md` names the "Report a vulnerability" button. There is
+  no other private route, and nobody has sent a report through it yet.

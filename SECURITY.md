@@ -15,9 +15,8 @@ how to tell us about a weakness in private, and what happens then.
 Please do not open a public issue for a weakness, and do not put its details in a pull request.
 
 **The private route:** on this repository's page on GitHub, open the "Security" tab and choose "Report a
-vulnerability". It is there once the repository is public and private reporting is switched on; until then there
-is no route. The report is not public: the people who look after this repository read it. It needs a GitHub
-account.
+vulnerability". It has been switched on since 22 December 2026. The report is not public: the people who look after this
+repository read it. It needs a GitHub account.
 
 In a report, say:
 
