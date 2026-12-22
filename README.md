@@ -10,9 +10,9 @@
 </p>
 
 <p align="center">
-  <b>No AI without our yes. Yes, but only this.</b>
+  <b>No AI without your yes. And only as much as you say.</b>
   <br>
-  Whoever owns the code says what an AI tool may do in it. Gatecheck holds the tool to that.
+  Whoever owns the code says how much AI may do in it. Gatecheck holds the tool to that.
 </p>
 
 Gatecheck is a hook. Your AI tool (Claude Code, Codex and the like) starts it before each file it reads or changes and each
