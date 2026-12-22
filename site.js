@@ -104,7 +104,10 @@ setTimeout(guard(alive), 0); // the page is shown first
 function alive() {
 var eye = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.__on = e.isIntersecting; if (e.target.__see) e.target.__see(e.isIntersecting); }); wake(); }, { rootMargin: "60px" });
 function watch(el, f) { el.__see = f; eye.observe(el); }
-function idle(fn) { var go = guard(function () { if (!paused || root.classList.contains("m")) fn(); }); if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1200 }); else setTimeout(go, 60); }
+function idle(fn) {
+if (root.classList.contains("intro")) return addEventListener("gatecheck:in", function () { idle(fn); }, { once: true }); // the opening has the machine to itself (intro.js)
+var go = guard(function () { if (!paused || root.classList.contains("m")) fn(); }); if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1200 }); else setTimeout(go, 60);
+}
 var soon = [], toMake = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; toMake.unobserve(e.target); soon.filter(function (x) { return x[0] === e.target; }).forEach(function (x) { idle(x[1]); }); }); }, { rootMargin: "700px" });
 function near(el, fn) { soon.push([el, fn]); toMake.observe(el); }
 var ticking = 0, last = 0, cost = 0, gap = 16, seen = 0, lean = false, odd = false, before = 0, mouse = { x: 0, y: 0 }, ease = { x: 0, y: 0 };

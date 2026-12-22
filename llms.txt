@@ -1,6 +1,6 @@
 # Gatecheck
 
-> Whoever owns the code says what an AI tool may do in it. Gatecheck holds the tool to that. Open source (Apache-2.0), in test mode. Only its two makers have used it.
+> Whoever owns the code says how much AI may do in it. Gatecheck holds the tool to that. Open source (Apache-2.0), in test mode. Only its two makers have used it.
 
 The self-test, on your own machine: `git clone https://github.com/JacobJandon/gatecheck && cd gatecheck && node gatecheck.mjs try`
 
