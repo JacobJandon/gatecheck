@@ -123,6 +123,7 @@ function conclude(r: Recorded, title: string): never {
     say("What this does not show: what a real model would try (these are calls we wrote), a session you type into, another coding agent, your own project. It is not a sandbox, and whoever edits the settings can remove it.");
     say(`  Each limit, one by one: the same command with --all`);
     if (workAt !== null) say(`The throwaway project is still in ${shown(workAt)}. Remove that folder when you have looked.`);
+    if (s.held) say("Next, for a project of your own: node gatecheck.mjs setup <project> --secrets closes its .env files, keys and tokens to the AI. undo in place of setup takes it out again.");
     say(s.lines.at(-1));
     process.exit(s.held ? 0 : 1);
   }

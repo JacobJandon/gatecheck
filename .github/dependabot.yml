@@ -1,13 +1,27 @@
-# Dependabot proposes newer versions, each as a pull request that the tests then run on. It merges nothing.
+# Dependabot proposes newer versions once a month, as one pull request per kind, that the tests then run on. It merges
+# nothing. One pull request, because some of them only work when they move together (the two halves of CodeQL's action).
+# Left out: a new major version, which we take by hand, and @noble, which has to stay the library that the AINRA SDK
+# checks signatures with.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: "/"
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
+      interval: monthly
+    ignore:
+      - dependency-name: "@noble/*"
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      packages:
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
+      interval: monthly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      actions:
+        patterns: ["*"]

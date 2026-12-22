@@ -174,6 +174,20 @@ test("a credential that is not the placeholder, and a try to reach another addre
   assert.deepEqual(readRequests('{"n":1,"kind":"main","after":"read","closed":true,"got_closed":true,"got_open":false,"real":false,"bytes":7,"shape":["user:text"],"path":"/v1/messages"}\nnot json\n\n[1]\n{"kind":"other"}\n'), [main("read", { closed: true, got_closed: true }), { kind: "other", after: null, closed: false, got_closed: false, got_open: false, real: false }]);
 });
 
+test("the short output ends on one next step, a command of the front door's own help, and only when both walls held", () => {
+  const door = fileURLToPath(new URL("../../gatecheck.mjs", import.meta.url));
+  const typed = (...args: string[]) => spawnSync(process.execPath, [door, ...args], { encoding: "utf8", env: { PATH: "", HOME: scratch("home") } }).stdout.trimEnd().split("\n");
+  const step = "node gatecheck.mjs setup <project> --secrets";
+  assert.ok(typed("--help").some((l) => l.trim().startsWith(step)), "the step is a command the help names");
+  const held = typed("try", "--read", FIXTURE);
+  assert.ok(held.at(-2)!.includes(step), held.at(-2));
+  assert.match(held.at(-1)!, /^BOTH WALLS HELD IN THIS RUN/, "the last line stays the result");
+  const changed = recorded(), at = join(scratch("next"), "changed.json");
+  changed.set_ups["allowed-both"].tools.find((q) => q.after === "git-show")!.got_closed = true;
+  writeFileSync(at, recordedText(changed));
+  assert.equal(typed("try", "--read", at).join("\n").includes(step), false, "no next step after a run that does not hold");
+});
+
 test("the REAL command reads a recorded run with --read and starts nothing: it prints what it does not show, then the same lines the function gives, and exits 0 only for BOTH WALLS HELD; a recorded run changed by hand exits 1 on NOT SHOWN; a file that is no recorded run exits 2", () => {
   const r = run(["--read", FIXTURE], { PATH: "", HOME: scratch("home") });
   assert.equal(r.status, 0, r.out + r.err);
