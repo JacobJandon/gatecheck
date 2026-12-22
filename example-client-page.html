@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-ZBbfRQXBotVuEQVTKgISKn9khuq3KDHKy8tjc6N+T7w='; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>AI tools in this project: the developer&#39;s statement</title>
+<style>:root{--ground:#ffffff;--panel:#ffffff;--ink:#17171a;--dim:#55555e;--line:#d4d4ce;--mark:#6b4700;--mark-ground:#fbf0d6;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--ground:#101013;--panel:#19191e;--ink:#ededf0;--dim:#a9a9b4;--line:#3a3a43;--mark:#e9c46a;--mark-ground:#2e250d;}}
+*{box-sizing:border-box}
+html{background:var(--ground);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:100%/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-wrap:anywhere}
+main{max-width:43rem;margin:0 auto;padding:2rem 1.125rem 3rem}
+p,ol,ul,dl{margin:0 0 .75rem}
+.kind{margin:0 0 .375rem;color:var(--dim);font-size:.8125rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+h1{margin:0 0 .5rem;font-size:1.75rem;line-height:1.15;letter-spacing:-.02em;font-weight:700}
+h2{margin:2rem 0 .625rem;padding-top:.875rem;border-top:1px solid var(--line);font-size:1.125rem;line-height:1.3;letter-spacing:-.01em;font-weight:650}
+h3{margin:1rem 0 .25rem;font-size:1rem;line-height:1.35;font-weight:650}
+.meta,.small{color:var(--dim);font-size:.875rem;line-height:1.5}
+.draft{margin:1rem 0 0;padding:.625rem .75rem;border:2px solid var(--mark);border-radius:.5rem;background:var(--mark-ground);color:var(--mark);font-weight:600}
+h4{margin:.875rem 0 .25rem;font-size:1rem;line-height:1.35;font-weight:650}
+.short{margin:1.25rem 0 0;padding:.25rem 0 .25rem 1rem;border-left:.25rem solid var(--ink)}
+.short>h2{margin:0 0 .375rem;padding:0;border:0;color:var(--dim);font-size:.8125rem;line-height:1.4;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.short>p.answer{margin:0 0 .5rem;font-size:1.25rem;line-height:1.3;letter-spacing:-.01em;font-weight:650}
+.lines p{margin:0 0 .5rem}
+.limit{margin:.75rem 0 0;padding-top:.5rem;border-top:1px solid var(--line)}
+.detail{margin-top:2.5rem;border-top:.1875rem solid var(--ink);font-size:.9375rem}
+.detail>h2{margin-top:0;padding-top:.75rem;border-top:0}
+.detail h3{margin:1.5rem 0 .5rem;padding-top:.75rem;border-top:1px solid var(--line);font-size:1.0625rem;line-height:1.3}
+.words,.fill{margin:0 0 .75rem;padding:.5rem .75rem;border-radius:.5rem}
+.words{border:1px solid var(--line);background:var(--panel)}
+.fill{border:1.5px dashed var(--mark)}
+.fill.own{border:1px solid var(--line);border-left:.25rem solid var(--dim);background:var(--panel)}
+.tag{display:block;margin:0 0 .125rem;color:var(--dim);font-size:.75rem;line-height:1.4;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.fill .tag{display:inline;margin:0 .375rem 0 0;color:var(--mark)}
+.fill.own .tag{color:var(--dim)}
+.ask{color:var(--dim);font-size:.875rem;line-height:1.45}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.5rem .75rem;margin:1rem 0 0}
+.who .fill{margin:0}
+.words p,.fill p{margin:0}
+.words p+p{margin-top:.375rem}
+.blank{display:block;height:1.75rem;border-bottom:1px solid var(--ink)}
+ol,ul{padding-left:1.375rem}
+li{margin:0 0 .375rem}
+dl{display:grid;grid-template-columns:minmax(8rem,auto) 1fr;gap:.25rem 1rem}
+dt{color:var(--dim)}
+dd{margin:0}
+dd .blank{height:1.375rem}
+.code{display:block;font:.875rem/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all}
+footer{margin-top:2rem;padding-top:.875rem;border-top:1px solid var(--line)}
+@media (prefers-contrast:more){:root{--dim:var(--ink);--line:var(--ink)}}
+@page{size:A4;margin:10mm 14mm}
+@media print{
+:root{--ground:#ffffff;--panel:#ffffff;--ink:#17171a;--dim:#3a3a40;--line:#d4d4ce;--mark:#17171a;--mark-ground:#ffffff;}
+body{font-size:9pt;line-height:1.36}
+main{max-width:none;padding:0}
+.kind{display:none}
+h1{margin-bottom:3pt;font-size:15pt}
+h2{margin:7pt 0 3pt;padding-top:4pt;font-size:11pt;break-after:avoid}
+h3,h4{margin:4pt 0 1pt;font-size:9pt;break-after:avoid}
+.short>h2{margin:0 0 2pt;padding:0;font-size:8.25pt}
+.lines p{margin-bottom:2pt}
+.limit{margin-top:4pt;padding-top:3pt}
+.detail{margin-top:8pt;border-top-width:1.5pt;font-size:8.25pt;line-height:1.3}
+.detail>h2{margin-top:0;padding-top:4pt}
+.detail h3{margin:4pt 0 1pt;padding-top:2pt;font-size:9.5pt}
+dl{grid-template-columns:auto 2fr auto 1fr auto 1.4fr;gap:2pt 6pt}
+p,ol,ul,dl,.words,.fill{margin-bottom:3pt}
+li{margin-bottom:2pt}
+.meta,.small,.ask,.tag{font-size:8.25pt;line-height:1.35}
+.short{margin-top:6pt}
+.short>p.answer{font-size:12.5pt}
+.words,.fill{padding:3pt 6pt}
+.blank,dd .blank{height:12pt}
+.who{margin-top:6pt;gap:4pt 8pt;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+.words .tag{display:inline;margin-right:3pt}
+.words p+p{margin-top:1pt}
+.code{display:inline}
+.q .fill:not(.own){display:flex;align-items:flex-end;gap:6pt}
+.q .fill:not(.own) .ask{flex:0 1 auto;max-width:72%}
+.q .fill:not(.own) .blank{flex:1 1 20%;height:9pt}
+.draft{margin-top:6pt;padding:4pt 6pt}
+.fill,.words,li,dl{break-inside:avoid}
+footer{margin-top:7pt;padding-top:4pt}
+}</style>
+</head>
+<body>
+<main>
+<header>
+<p class="kind">The developer's statement</p>
+<h1>AI tools in this project</h1>
+<p class="meta">This is the developer&#39;s own statement, made by a program from the developer&#39;s rules for AI tools. It is not an audit, not a certificate and not legal advice. Made on 14 December 2026, 18:56 UTC.</p>
+<div class="who">
+<div class="fill own" data-fill="from"><p class="ask"><span class="tag">The developer&#39;s own words</span> Who makes this statement</p><p>Example Studio, a two-person agency (a made-up name for this sample)</p></div>
+<div class="fill own" data-fill="project"><p class="ask"><span class="tag">The developer&#39;s own words</span> The project or repository it is about</p><p>The client&#39;s booking site, repository booking-web (sample)</p></div>
+<div class="fill own" data-fill="tool"><p class="ask"><span class="tag">The developer&#39;s own words</span> The AI tool the developer wants to use, with its version</p><p>Claude Code 2.1.346</p></div>
+</div>
+</header>
+<section class="short" id="short">
+<h2>The short answer</h2>
+<p class="answer">No AI tool may be used in this repository until the client approves. Not approved yet.</p>
+<div class="words"><p><span class="tag">The reason, in the rules file&#39;s own words</span> This client approves AI tools repository by repository, and has not approved this one yet.</p><p><span class="tag">Who to ask</span> The person at our company who holds this client&#39;s contract.</p></div>
+<div class="lines"><p><strong>What the AI tool may do.</strong> Nothing, until the client&#39;s approval is written into the rules. A small program on the developer&#39;s machine stops every request to an AI tool that it is handed, and refuses every action a tool asks to take. After an approval is written in, the rules refuse nothing: every action is let through.</p><p><strong>What leaves the developer&#39;s machine.</strong> Keeping what is typed from the AI model takes two settings in the project. The project had both when this page was made. In the sessions that were tested with both, no request reached the address of the AI model.</p><p><strong>Can it be stopped?</strong> It is stopped now. Only the developer can change the rules: the client has no switch of their own.</p><p><strong>Is there a record?</strong> Yes. The program signs one line for each action it is handed. From these the developer can make a signed record, and the client can check it on their own computer with the network off. It shows what the program wrote down, not that nothing was left out.</p></div>
+<p class="limit"><strong>The limit.</strong> This is the developer&#39;s own word, not an audit. The program works only where it is switched on, and the developer can take it out. When this page was made, the project&#39;s settings held it, for these rules.</p>
+</section>
+<section id="questions">
+<h2>The questions clients ask</h2>
+<div class="q"><h3>Did we give written permission first?</h3><p>Not approved yet. The stop stays on until the approval is written into the rules file: who at the client approved (a role, not a name), the day, and optionally the moment it ends.</p><dl><dt>Approved by (a role)</dt><dd><span class="blank"></span></dd><dt>On</dt><dd><span class="blank"></span></dd><dt>Until</dt><dd><span class="blank"></span></dd></dl></div>
+<div class="q"><h3>Do you tell us when AI is used on our work?</h3><p>This page is the written answer for this project: it gives the rules in force.</p><div class="fill own" data-fill="disclosure"><p class="ask"><span class="tag">The developer&#39;s own words</span> How the client is told which work was made with the AI tool</p><p>Each pull request made with the tool says so in its first line</p></div></div>
+<div class="q"><h3>Does a person check what the AI tool writes?</h3><p>The rules decide which actions run. They do not show that a person read the result.</p><div class="fill own" data-fill="human_review"><p class="ask"><span class="tag">The developer&#39;s own words</span> Who reads and tests what the AI tool wrote before it is delivered</p><p>I read every change and run the tests before I open a pull request</p></div></div>
+<div class="q"><h3>Does our code or data go into the AI tool, and is it used to train a model?</h3><p>Once the tool is used, what is typed and the files it reads in the project go to the service that runs the model.</p><div class="fill own" data-fill="data"><p class="ask"><span class="tag">The developer&#39;s own words</span> Which of the client&#39;s data is kept away from the AI tool, and how</p><p>No customer records and no secrets are in the project folder; the test data is made up</p></div><p>How long the service that runs the model keeps what it receives, and whether it may train on it, is in the service&#39;s own terms, not in a rules file. This page does not state them:</p><div class="fill own" data-fill="service_terms"><p class="ask"><span class="tag">The developer&#39;s own words</span> The service that runs the model, how long it keeps what it receives, and where its terms say so</p><p>The maker of the model. SAMPLE TEXT, not a real term: kept for 30 days, see https://example.com/terms#retention</p></div><div class="fill own" data-fill="training"><p class="ask"><span class="tag">The developer&#39;s own words</span> Whether that service may train its models on what it receives, and where its terms say so</p><p>SAMPLE TEXT, not a real term: no training on what my plan sends, see https://example.com/terms#training</p></div></div>
+</section>
+<section class="detail" id="detail">
+<h2>The detail, for someone technical</h2>
+<section id="rules">
+<h3>What the AI tool may do, and what is refused</h3>
+<p>The rules file holds no approval. Until one is written into it the stop stays on: the hook stops every prompt it is handed and refuses every action an AI tool asks to take.</p>
+<p>The rules are kept by a hook: a small program on the developer&#39;s machine. It reads each thing the AI tool asks to do, before it runs, and lets it through, puts it to a person, or refuses it.</p>
+<p>When this page was made, the project&#39;s settings for Claude Code held the hook for every action of the tool, and the hook loads this rules file. The page shows the settings as they were at that moment, and no later.</p>
+<p>Once an approval that holds is written into the rules file, no rule is left: the rules file holds none for any tool. Every action then is let through by the hook without a decision.</p>
+</section>
+<section id="leaves">
+<h3>What leaves the machine</h3>
+<p>The hook reads and writes no word of a prompt it stops. Keeping the typed line from the model takes two parts in the project&#39;s settings for Claude Code: the hook on the event that hands it each prompt, and the setting CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC. When this page was made, the project&#39;s settings held both parts, for this rules file. In the sessions the hook&#39;s makers tested, with both parts set up, no request reached the model&#39;s address.</p>
+<p class="small">Those sessions: Claude Code 2.1.318 and 2.1.346, typed prompts and prompts given on the command line, one machine, 14 December 2026, with a counter in place of the model&#39;s address. Not tested: the editor extension, a session with a real sign-in, a prompt sent while another runs, any other version, and any other AI tool. For another AI tool the hook refuses actions and does not stop the prompt. The stop covers sessions of Claude Code started in this project&#39;s folder, and no other. Claude Code itself can keep a stopped prompt on the developer&#39;s disk.</p>
+<p>Once an AI tool is used, it sends what the developer types and the files it reads in the project to the service that runs the model.</p>
+<p>The hook itself makes no network call with this rules file: the file switches on none of the hook&#39;s four network settings.</p>
+</section>
+<section id="stop">
+<h3>Stopping the tool, and records</h3>
+<div class="lines"><p><strong>Can the AI tool be stopped?</strong> It is stopped now, until an approval that holds is written into the rules file. The client has no switch of their own here: only the developer can change the rules file.</p><p><strong>Can we get records on request?</strong> Yes. The rules file names a folder for the hook&#39;s log. There the hook writes one signed line for each action it is handed, and one for each prompt it stops, with no word of the prompt. From that log the developer can make one signed record, in counts by default: no prompt, no file content, no file path. The client checks it on their own computer, with the network off. The log on the developer&#39;s machine keeps the text of commands and file paths. A record carries command text only when the developer chooses that. A record shows what the hook wrote down, not that nothing was left out.</p></div>
+</section>
+<section id="check">
+<h3>How to check this later</h3>
+<div class="words"><p><span class="tag">The rules&#39; fingerprint</span> <span class="code">e24946ccea0cfe59772322fc98c9e41fdd04a4f9fab3ca5953c825ed1dd997ea</span></p></div>
+<p>This page was made from the rules file hook-config.json. The fingerprint is worked out from the rules alone. Any change to a rule, a reason, a contact or an approval gives another one. To check it, ask the developer for the rules file: the hook&#39;s command rules-fingerprint works the fingerprint out again. Every line the hook writes names the fingerprint of the rules it was decided under. So a signed record made later shows whether these rules were in force, and from which line on: compare the fingerprint on the record&#39;s page with this one.</p>
+</section>
+<section id="limits">
+<h3>What this page does not prove</h3>
+<ul><li>More than the developer&#39;s own word. A program wrote this page from the developer&#39;s rules file: it is not an audit, not a certificate and not legal advice.</li><li>That the hook is switched on, now or later, or that it saw every action. Whoever can edit the project&#39;s settings can take it out, and a session started in another folder, or another AI tool, is not covered.</li><li>That the rules stay as they are: the developer can change the rules file at any time.</li><li>That the lines marked “The developer&#39;s own words” are true. The developer wrote them, and nobody checked them.</li><li>The hook is test-stage software. Nobody outside its makers has used or reviewed it.</li></ul>
+</section>
+</section>
+<footer>
+<p class="small">Made by the command client-answer of gatecheck-hook, on the developer&#39;s machine. This page makes no network requests: it holds no script, no link and no image.</p>
+</footer>
+</main>
+</body>
+</html>
