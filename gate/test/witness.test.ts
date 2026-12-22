@@ -194,7 +194,9 @@ test("the hook never blocks when the witness is down: the decision is the same, 
   assert.equal(hung.code, 0);
   assert.equal(JSON.parse(hung.out).hookSpecificOutput.permissionDecision, "ask");
   assert.match(hung.err, /the witness did not answer in 1500 ms/);
-  assert.ok(hung.ms - plain.ms > 1200 && hung.ms - plain.ms < Math.max(2600, 1500 + 2 * plain.ms), `gave up ${(hung.ms - plain.ms).toFixed(0)} ms later than a call with no witness`);
+  // It waited the whole timeout: the call by itself took longer than that, however busy the machine was. (Held against the one
+  // plain call beside it, this failed once when that call was the slow one.) And it waited not much longer.
+  assert.ok(hung.ms > 1480 && hung.ms - plain.ms < Math.max(2600, 1500 + 2 * plain.ms), `took ${hung.ms.toFixed(0)} ms, gave up ${(hung.ms - plain.ms).toFixed(0)} ms later than a call with no witness`);
   const asked = w.state.requests;
   const after: number[] = [], beside: number[] = [];
   for (let i = 0; i < 5; i++) {
