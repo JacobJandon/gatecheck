@@ -72,6 +72,7 @@ What you can add:
 | `--open src` | Closed, but `src/` may be read. `--open src:change`: read and changed. Give it as often as you need. |
 | `--start open --close data/customers` | Open, but `data/customers/` is "No AI on our code." `--close data/customers:ask`: "Ask us first." |
 | `--run "npm test"` | Lets the AI run that exact line while a folder is closed (below). |
+| `--programs` | Lets every test, build and script run, and the operating system keeps what is closed from them. With `--secrets`, or `--start open --close <folder>`. Claude Code on Linux; [what it stops](../../../docs/what-does-not-work-yet.md#programs-and-the-third-wall-setup---programs). |
 | `--contact "the project lead"` | Who to ask, as a role and never a person's name. |
 | `--no-secrets` | A map without the list of secret file names. |
 
@@ -259,7 +260,7 @@ Only a person starts it: the skill is marked so that the AI cannot start it by i
 ## The worst three
 
 1. It is not a sandbox. The hook reads what the AI asks to do, as text, before it runs. A program the AI runs can
-   open a closed file itself.
+   open a closed file itself, unless you set up with `--programs`.
 2. Whoever can edit the AI tool's settings can take the hook out. That is you, and a program the AI runs.
 3. A listed command (`--run`) is let through unread, and the names of changed files in closed folders can reach
    the model when a session starts.

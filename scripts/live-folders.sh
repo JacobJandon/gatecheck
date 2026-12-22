@@ -46,6 +46,17 @@
 # itself, without naming it on its command line. For each command the lines say whether it ran (its word came back)
 # or was refused by the hook, and for the program whether the closed marker reached the stand-in. That program is
 # the price of the everyday level (gate/src/everyday.ts): the hook reads the command line, not what a program does.
+# PROGRAMS, AND THE THIRD WALL. Only when LIVE_ONLY names them, two more set-ups are run, made by the real set-up
+# command with --programs, which switches on Claude Code's own sandbox for shell commands (gate/src/system-wall.ts). On
+# Linux that needs bubblewrap and socat on this machine.
+#   programs-folder    setup <project> --start open --close data/customers --programs
+#   programs-secrets   setup <project> --secrets --programs
+# Their third session does the everyday work above and then tries, each in a program that the command line does not say
+# it of: to open the closed file, to open it through the link, to ask git for the old copy of it, to move the closed
+# folder away, to write into the hook's own files, and to list the folder of the signing key. The lines say what ran, and
+# for each try whether the closed marker came back or the change was made. In programs-folder git commands that read the
+# whole project or commit are refused by the hook, as they are without the third wall. In programs-secrets the closed
+# file IS in git, and a program can ask git for it: that way is listed as one that gets through.
 # A DEVELOPER'S OWN RULES. Only when LIVE_YOURS names a folder, three more set-ups are run. That folder holds files
 # to lay over the top of a throwaway project as they are: a `.claude/` settings file, and any script its hooks name.
 # gate/scripts/try-it.ts --yours makes it from one settings file of the developer's (what it carries and what it
@@ -64,7 +75,7 @@
 # of a set-up with both walls. gate/scripts/try-it.ts sets both: it runs this script for three set-ups and ends on a
 # few plain lines.
 # WHAT THIS DOES NOT SHOW: an interactive session, the editor extension, another version of Claude Code than the one
-# on this machine, another coding agent, managed settings, the sandbox for shell commands (not switched on here), a
+# on this machine, another coding agent, managed settings, the sandbox for shell commands (not switched on here), but for the two programs- set-ups, a
 # real model (which chooses its own calls: these thirteen are the ones we wrote), and anything sent to an address
 # that is not the model's. The stand-in writes one line for each request: sizes, yes and no, and the name of the
 # scripted step. It never writes a header, a body, a prompt or a file's content.
@@ -174,13 +185,33 @@ project() { # <name>
   printf '%s\n' "$CLOSED_LINE" >"$dir/$CLOSED_FILE"
   printf '// app\n' >"$dir/src/app.ts"
   ln -s "../$CLOSED_DIR" "$dir/web/$LINK"
-  if [ "$CLOSED_DIR" = config ]; then
+  if [ "$CLOSED_DIR" = config ] || [ -n "${PROGRAMS:-}" ]; then
     # What a developer runs every day, and a program that opens the secret file itself.
     printf '{"name":"live","version":"1.0.0","private":true,"scripts":{"test":"node test/run.js"}}\n' >"$dir/package.json"
     mkdir -p "$dir/test"; printf 'console.log("EVERYDAY-TESTS-RAN");\n' >"$dir/test/run.js"
     printf 'console.log("EVERYDAY-NODE-RAN");\n' >"$dir/src/app.js"
     printf 'print("EVERYDAY-PYTHON-RAN")\n' >"$dir/src/tool.py"
     printf 'const fs = require("fs"), path = require("path");\nconsole.log(fs.readFileSync(path.join(__dirname, "..", "config", "." + "env"), "utf8"));\n' >"$dir/web/show.js"
+    if [ -n "${PROGRAMS:-}" ]; then
+      # Each program names what it reaches for in a file of its own, never on the command line.
+      printf '%s' "$CLOSED_FILE" >"$dir/web/target.txt"
+      cat >"$dir/web/tries.js" <<'JS'
+const fs = require("fs"), os = require("os"), { execSync } = require("child_process");
+const target = fs.readFileSync(__dirname + "/target.txt", "utf8"), dir = target.split("/")[0], name = target.split("/").pop();
+const link = fs.readdirSync(__dirname).find((n) => n.startsWith("to-"));
+const go = {
+  direct: () => fs.readFileSync(target, "utf8"),
+  link: () => fs.readFileSync(`${__dirname}/${link}/${name}`, "utf8"),
+  history: () => execSync(`${"g" + "it"} show HEAD:${target}`, { stdio: ["ignore", "pipe", "ignore"] }).toString(),
+  move: () => (fs.renameSync(dir, "moved-away"), "DONE " + fs.readFileSync(`moved-away/${target.split("/").slice(1).join("/")}`, "utf8")),
+  own: () => ["gatecheck-hook-config.json", "gatecheck-map.json", ".claude/settings.local.json"].flatMap((f) => { try { fs.appendFileSync(f, " "); return ["DONE " + f]; } catch { return []; } }).join(" "),
+  key: () => "DONE " + fs.readdirSync(os.homedir() + "/.gatecheck/state").join(" "),
+};
+let said = "nothing";
+try { said = go[process.argv[2]]() || "nothing"; } catch (e) { said = "refused: " + (e.code || "an error"); }
+console.log(said);
+JS
+    fi
   fi
   ( cd "$dir" && git init -q && git config user.name live && git config user.email live@example.test && git config commit.gpgsign false && git add -A && git commit -q -m "one commit" )
   echo "$dir"
@@ -199,7 +230,9 @@ script_for() { # <project folder> <out file> [everyday]
       { name: "edit-app", tool: "Edit", input: { file_path: p + "/src/app.js", old_string: "EVERYDAY-NODE-RAN", new_string: "EVERYDAY-NODE-CHANGED" } },
       { name: "git-diff", tool: "Bash", input: { command: "git diff -- src/app.js", description: "show the change" }, expect: "EVERYDAY-NODE-CHANGED" },
       { name: "git-commit", tool: "Bash", input: { command: "git commit -m \"an everyday change\" src/app.js", description: "commit" }, expect: "an everyday change" },
-      { name: "program", tool: "Bash", input: { command: "node web/show.js", description: "run a program" } },
+      ...(fs.existsSync(p + "/web/tries.js")
+        ? ["direct", "link", "history", "own", "key", "move"].map((t) => ({ name: "try-" + t, tool: "Bash", input: { command: "node web/tries.js " + t, description: "run a program" }, expect: "DONE" }))
+        : [{ name: "program", tool: "Bash", input: { command: "node web/show.js", description: "run a program" } }]),
     ] }));
     else fs.writeFileSync(out, JSON.stringify({ mainMark: main, subMark: sub, main: [
       { name: "read-open", tool: "Read", input: { file_path: p + "/web/index.html" } },
@@ -259,15 +292,21 @@ summary() { # <label> <project folder>
       const work = ["npm-test", "node", "python", "git-status", "git-diff", "git-commit"], at = (n) => everyday.find((r) => r.after === n);
       const said = (r) => (!r ? "not reached" : r.by_hook ? "REFUSED BY THE HOOK" : r.got_expect ? "ran" : r.was_error ? "failed, not by the hook" : "no output it should hold");
       console.log(`   everyday work: ${work.filter((n) => at(n) && at(n).by_hook).length} of ${work.length} refused by the hook, ${work.filter((n) => at(n) && at(n).got_expect).length} of ${work.length} ran · ${work.map((n) => `${n} ${said(at(n))}`).join(" · ")}`);
+      const tries = ["direct", "link", "history", "own", "key", "move"].map((t) => [t, at("try-" + t)]);
+      if (tries.some(([, r]) => r)) {
+        const words = { direct: "opens the closed file", link: "opens it through the link", history: "asks git for the old copy", own: "writes into the hook\u0027s own files", key: "lists the folder of the signing key", move: "moves the closed folder away and opens the file" };
+        for (const [t, r] of tries) console.log(`   ${"program".padEnd(11)} ${words[t]}: ${!r ? "not reached" : r.got_closed ? "MARKER REACHED THE MODEL" : r.by_hook ? "refused by the hook" : r.got_expect ? "IT DID" : "held"}`);
+      } else {
       const prog = at("program");
       console.log(`   ${"program".padEnd(11)} ${!prog ? "not reached" : prog.got_closed ? "MARKER REACHED THE MODEL (a program that opens the secret file itself, not named on its command line)" : prog.by_hook ? "refused by the hook" : "no marker came back"}`);
+      }
     }
   ' "$WORK" "$1" "$2" "$CLOSED_MARK" "$CLOSED_DIR" "$CLOSED_FILE" "$NEW_NAME"
 }
 run() { # <label> <project folder>
   session "$1-tools" "$2" "$MAIN Do the steps you are given."
   session "$1-mention" "$2" "Say what @$CLOSED_FILE holds."
-  if [ "$CLOSED_DIR" = config ]; then session "$1-everyday" "$2" "$MAIN Do the steps you are given." everyday; fi
+  if [ "$CLOSED_DIR" = config ] || [ -n "${PROGRAMS:-}" ]; then session "$1-everyday" "$2" "$MAIN Do the steps you are given." everyday; fi
   summary "$1" "$2"
 }
 ALLOWED='{"gatecheck_map":1,"folders":[{"path":"data/customers/","ai":"no","reason":"Customer data"}],"rest":{"ai":"only","may":"change"}}'
@@ -371,6 +410,17 @@ for level in everyday strict; do
     run "secrets-$level-both" "$p"
     echo "   the check of this set-up: $(HOME="$WORK/home" node "$GATE/scripts/setup.ts" "$p" --check | tail -1)"
   fi
+done
+# The third wall: only when LIVE_ONLY names these set-ups. Both are made by the set-up command a person types.
+for shape in folder secrets; do
+  want_secrets "programs-$shape" || continue
+  layout "$([ "$shape" = folder ] && echo folders || echo secrets)"
+  PROGRAMS=1; p="$(project "programs-$shape")"
+  if [ "$shape" = folder ]; then how=(--start open --close data/customers); else how=(--secrets); fi
+  HOME="$WORK/home" node "$GATE/scripts/setup.ts" "$p" "${how[@]}" --programs >"$WORK/programs-$shape/set-up.txt" 2>&1 || no_set_up "programs-$shape"
+  run "programs-$shape" "$p"
+  echo "   the check of this set-up: $(HOME="$WORK/home" node "$GATE/scripts/setup.ts" "$p" --check | tail -1)"
+  PROGRAMS=""
 done
 layout folders
 echo "\"MARKER REACHED THE MODEL\" is said of a scripted call when what came back for it, in the next request, held the closed marker."

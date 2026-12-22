@@ -66,12 +66,12 @@
 // See README, "In front of a coding agent".
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import type { Verifier as PassportVerifier } from "@ainra/middleware";
 import { ADAPTERS, isAgentName, type AgentAdapter, type AgentCall, type HookAnswer } from "../src/agents.ts";
 import { HOOK_ALONE, STOP_WORDS, TRAFFIC_ENV, repositoryStop } from "../src/repository.ts";
 import type { HookConfig } from "../src/hook.ts";
-import { MAP_CODE_WORDS } from "../src/map.ts";
+import { MAP_CODE_WORDS, type ProjectMap } from "../src/map.ts";
 import { QWEN_INSTRUCTIONS, denyRulesAt, loadMap, mapLogSummary, mapWholeStop, qwenBase } from "../src/map-calls.ts";
 import { isMissing } from "../src/packages.ts";
 import { loadTripwires } from "../src/tripwire.ts";
@@ -256,11 +256,19 @@ const kept = [configAt!, join(homedir(), ".gatecheck"), ...(state ? [state] : []
 const usage = state ? fileUsage(join(state, "usage.json")) : memoryUsage(), limitsUsage = state ? fileUsage(join(state, "usage-limits.json")) : undefined;
 // In front of Qwen Code, and of no other agent: its own notes about this project (src/map-calls.ts, `isQwenNote`).
 const qwen = agent.name === "qwen" ? qwenBase(process.env.QWEN_HOME, homedir()) : null;
+// The third wall (src/system-wall.ts), loaded only when the config asks for it, and only in front of Claude Code.
+let wall: ((command: string) => string | null) | null = null;
+if (map?.programs && agent.name === "claude-code") {
+  const { mayCallGit, wallGap } = await import("../src/system-wall.ts").catch(notLoaded);
+  // Where the person's own settings of Claude Code stand, when not in ~/.claude: they can switch the sandbox off too.
+  const ownSettings = process.env.CLAUDE_CONFIG_DIR;
+  wall = (command) => (mayCallGit(command) ? "it may call git, which runs outside the sandbox and keeps old copies of closed files" : wallGap(map.value as ProjectMap, at, { top: map.top, configAt: resolve(configAt!), state: state ?? null, ...(ownSettings ? { configDir: ownSettings } : {}) }));
+}
 let results;
 try {
   // One decision for each call the rules are tried on: one, but for a patch that touches several files.
   results = call.calls.map((c) => {
-    const r = hookDecide(config, { tool: c.tool, args: c.args, at, passport, verifier, file, usage, limitsUsage, callerLabel, raw: input, ...(map ? { map: { map, cwd: call.cwd ?? process.cwd(), kept, tripwires, ...(agent.name === "qwen" ? { instructions: QWEN_INSTRUCTIONS } : {}), ...(qwen !== null ? { qwen } : {}), ...(agent.name === "claude-code" ? { denied: () => denyRulesAt(map.top) } : {}) } } : {}) });
+    const r = hookDecide(config, { tool: c.tool, args: c.args, at, passport, verifier, file, usage, limitsUsage, callerLabel, raw: input, ...(map ? { map: { map, cwd: call.cwd ?? process.cwd(), kept, tripwires, ...(agent.name === "qwen" ? { instructions: QWEN_INSTRUCTIONS } : {}), ...(qwen !== null ? { qwen } : {}), ...(agent.name === "claude-code" ? { denied: () => denyRulesAt(map.top), ...(wall !== null ? { wall } : {}) } : {}) } } : {}) });
     return agent.noAsk ? withoutAsk(r, agent.label, agent.noAsk) : r;
   });
 } catch (e) {

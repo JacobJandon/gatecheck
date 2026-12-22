@@ -70,6 +70,7 @@ nothing can get through. More counts, and how to repeat each: [BENCHMARKS.md](BE
 | **A map of folders** | One answer for each folder: closed, read only, open, or ask first. Written in `gatecheck-map.json` |
 | **Secret files closed by name** | `.env` files, keys and tokens, wherever they stand in the project |
 | **Two walls in Claude Code** | The hook, and rules in Claude Code's own settings. The other AI tools have the hook alone |
+| **A third wall, if you ask for it** | With `--programs`, tests and scripts the AI runs cannot open a closed file either. Claude Code on Linux |
 | **A set-up that reads itself back** | The last line is `READY` or `NOT READY`, and `undo` takes everything out |
 | **A signed log on your machine** | One line for each call and each decision. It stays with you |
 | **The check of a record** | A record you were given can be checked on your own computer with the network off |
@@ -87,7 +88,7 @@ node gatecheck.mjs setup /path/to/your/project --secrets
 ```
 
 The last line is `READY` or `NOT READY`. `npm test`, `node` and `git` still run. A secret file whose name is not on the list is not closed unless the map names it.
-The hook reads the command line, not what a program does, so a program the AI runs can still print a secret. It does not keep a
+The hook reads the command line, not what a program does, so a program the AI runs can still print a secret. Add `--programs` against that. It does not keep a
 secret file out of git: name it in `.gitignore`. Start a new session of Claude Code in the project afterwards.
 `node gatecheck.mjs check /path/to/your/project` reads the set-up back, and `undo` in place of `check` takes it out.
 [The list of names, and what it does not do](gate/examples/folder-map/README.md#keep-the-ai-out-of-your-secrets). Inside Claude
@@ -104,7 +105,8 @@ Code the same is [`/gatecheck secrets`](gate/skill/gatecheck/README.md).
 
 It writes the map, and a short message that you send to your client yourself. **While a folder is closed, the AI may not run
 `npm test`, a build, a script or `git commit`** until you list the exact line:
-`node gatecheck.mjs setup /path/to/your/project --run "npm test"`. A listed line runs whatever it does inside.
+`node gatecheck.mjs setup /path/to/your/project --run "npm test"`. A listed line runs whatever it does inside. If the rest is
+open, `--programs` lets tests and builds run, and Linux keeps the closed folder from them.
 [Every step, with what it prints](gate/examples/folder-map/README.md).
 
 <details>
@@ -146,7 +148,7 @@ and `python3`. It has run on Linux. A Mac has not been tried, and Windows is not
 ## What it does not do
 
 - It is not a sandbox, an audit, a certificate or a compliance opinion. It reads what the AI asks to do, as text, before it runs. It does not watch what a program does once it runs.
-- Whoever can edit the AI tool's settings can take Gatecheck out. A program the AI runs can open a closed file itself: the hook reads the command, not what the program does.
+- Whoever can edit the AI tool's settings can take Gatecheck out. A program the AI runs can open a closed file itself: the hook reads the command, not what the program does. `--programs` is against that, and [stops some ordinary work too](docs/what-does-not-work-yet.md#programs-and-the-third-wall-setup---programs).
 - A file can reach the model with no tool call, for example one you name with `@`. For Claude Code the set-up also writes rules into Claude Code's own settings, and those stopped it in our test. The other AI tools have only the hook.
 - Codex, Gemini CLI, Qwen Code and OpenCode were run with a small program of ours in place of the AI model (Qwen Code also in 14 short sessions with one real model), and more gets through there. Cursor was never run.
 - Making the record that the owner of the code can check is a paid part. It is not in this repository and not on sale yet. The check of one is here.

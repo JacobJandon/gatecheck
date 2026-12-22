@@ -382,7 +382,7 @@ test("the hook's own files: fetch is called at three places, each behind a setti
     }
   };
   walk(script("agent-hook.mjs"));
-  assert.deepEqual([...files.keys()].sort(), ["scripts/agent-hook.mjs", "scripts/agent-hook.ts", "src/agents.ts", "src/everyday.ts", "src/hook.ts", "src/hybrid.ts", "src/lines.ts", "src/map-calls.ts", "src/map.ts", "src/ml-dsa65.js", "src/packages.ts", "src/pattern.ts", "src/read-only.ts", "src/registrar-heads.ts", "src/replay.ts", "src/repository.ts", "src/rules.ts", "src/scope.ts", "src/shell.ts", "src/tripwire.ts", "src/witness.ts"]);
+  assert.deepEqual([...files.keys()].sort(), ["scripts/agent-hook.mjs", "scripts/agent-hook.ts", "src/agents.ts", "src/everyday.ts", "src/hook-file.ts", "src/hook.ts", "src/hybrid.ts", "src/lines.ts", "src/map-calls.ts", "src/map.ts", "src/ml-dsa65.js", "src/packages.ts", "src/pattern.ts", "src/project-settings.ts", "src/read-only.ts", "src/registrar-heads.ts", "src/replay.ts", "src/repository.ts", "src/rules.ts", "src/scope.ts", "src/shell.ts", "src/system-wall.ts", "src/tripwire.ts", "src/witness.ts"]);
   assert.deepEqual([...builtins].sort(), ["node:crypto", "node:fs", "node:module", "node:os", "node:path", "node:url"], "no module that opens a socket, asks DNS, or starts a program or a thread");
   assert.deepEqual([...packages].sort(), ["@ainra/middleware", "@ainra/sdk"]);
   // Where fetch is called, and nothing else that could send.
@@ -413,21 +413,25 @@ test("the hook's own files: fetch is called at three places, each behind a setti
   assert.ok(report !== null && !report.includes("\n}"), "the console is told only inside `if (config.report?.url && config.report.token …)`");
   const filing = after(command, "if (state && (config.witness?.url || config.registrarHeads?.url)) {", "await Promise.all(filing)");
   assert.ok(filing !== null && !filing.includes("\n}"), "heads are filed only inside `if (state && (config.witness?.url || config.registrarHeads?.url))`");
-  assert.deepEqual([...command.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g)].map((m) => m[1]).sort(), ["../src/hook.ts", "../src/registrar-heads.ts", "../src/replay.ts", "../src/witness.ts", "@ainra/middleware"], "what the hook loads while it runs: three on every call (loaded late so that a missing package is a refusal), and the two that reach the network");
-  assert.equal((command.match(/\bimport\s*\(/g) ?? []).length, 5, "and nothing is loaded by a name worked out while it runs");
+  assert.deepEqual([...command.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g)].map((m) => m[1]).sort(), ["../src/hook.ts", "../src/registrar-heads.ts", "../src/replay.ts", "../src/system-wall.ts", "../src/witness.ts", "@ainra/middleware"], "what the hook loads while it runs: three on every call (loaded late so that a missing package is a refusal), the third wall only when the config asks for it, and the two that reach the network");
+  const wall = after(command, "if (map?.programs && agent.name === \"claude-code\") {", "import(\"../src/system-wall.ts\")");
+  assert.ok(wall !== null && !wall.includes("\n}"), "the third wall is loaded only inside `if (map?.programs …)`");
+  assert.equal((command.match(/\bimport\s*\(/g) ?? []).length, 6, "and nothing is loaded by a name worked out while it runs");
   assert.ok(["../src/registrar-heads.ts", "../src/witness.ts"].every((f) => filing!.split(`("${f}")`).length === 2 && command.split(`("${f}")`).length === 2), "witness.ts and registrar-heads.ts are loaded only there, each behind its own setting");
   assert.match(filing!, /if \(config\.witness\?\.url\) filing\.push\(import\("\.\.\/src\/witness\.ts"\)/);
   assert.match(filing!, /if \(config\.registrarHeads\?\.url\) filing\.push\(import\("\.\.\/src\/registrar-heads\.ts"\)/);
   // The one fetch in witness.ts is askJson, which only the two filers and the commands a person runs call.
   assert.equal(count(files.get("src/witness.ts")!, /\baskJson\(/g), 2, "askJson is declared, and called once, by the witness filer");
-  // Nothing here reads the environment for an address, a proxy or a switch. It is read at TWO places. One is, in
+  // Nothing here reads the environment for an address, a proxy or a switch. It is read at THREE places. One is, in
   // front of Qwen Code only, where Qwen Code's own folder is (QWEN_HOME), for the one kind of note the hook lets it
   // write there (src/map-calls.ts). The other is for a yes or a no: whether the variable that is the second part of the stop before the model (src/repository.ts) is set in the
   // session that started the hook. That goes into the answer to a stopped prompt and into its log line, and into no
-  // decision and no address.
-  for (const [f, text] of files) assert.equal(count(text, /process\.env/g), f === "scripts/agent-hook.ts" ? 2 : 0, `${f} reads the environment`);
+  // decision and no address. The third is where the person's own settings of Claude Code stand (CLAUDE_CONFIG_DIR), read only
+  // when the config asks for the third wall, because those settings can switch the sandbox off (src/system-wall.ts).
+  for (const [f, text] of files) assert.equal(count(text, /process\.env/g), f === "scripts/agent-hook.ts" ? 3 : 0, `${f} reads the environment`);
   assert.equal(command0.includes('const trafficSetting = (process.env[TRAFFIC_ENV] ?? "") !== "";'), true, "one reading of the environment is a yes or a no about one variable");
   assert.equal(command0.includes('const qwen = agent.name === "qwen" ? qwenBase(process.env.QWEN_HOME, homedir()) : null;'), true, "the other is one variable, read in front of Qwen Code only");
+  assert.ok(wall!.length < 400 && command0.includes("const ownSettings = process.env.CLAUDE_CONFIG_DIR;"), "the third is one variable, read for the third wall only");
 
   // The packages the hook loads are JavaScript. A native addon (a .node file) could open a socket the trap does not
   // see; no installed package holds one.

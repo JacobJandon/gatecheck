@@ -26,7 +26,8 @@ The whole account, statement by statement with the test or the line of code unde
   and blocks it. It takes the event's name and the session's id and drops the rest: no log, record, reason or error
   holds a word of the prompt. A stopped prompt leaves one signed line with a time, a code for why and the rules'
   fingerprint. The hook reads one variable of its environment, as a yes or a no, and with `--agent qwen` one more: the
-  place of Qwen Code's own folder (`QWEN_HOME`). What Claude Code itself sends while a line is typed is not the hook's
+  place of Qwen Code's own folder (`QWEN_HOME`). With `--programs` it reads one more (`CLAUDE_CONFIG_DIR`), and looks into your own
+  settings of Claude Code to see whether the sandbox is on. It writes nothing of them down. What Claude Code itself sends while a line is typed is not the hook's
   doing: see [no AI in this repository](../gate/examples/no-ai/README.md).
 - **A record can count the calls the hook never saw, and that reads files only.** The comparison
   (`gate/src/unseen.ts`) reads Claude Code's own session files on your machine and gives counts and times: no path,

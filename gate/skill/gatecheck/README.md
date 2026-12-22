@@ -23,6 +23,7 @@ finds none and says `NOT RUN`. It needs Node 22.18 or later, and nothing install
 | You type | What runs | Its last line |
 | --- | --- | --- |
 | `/gatecheck secrets` | what `node gatecheck.mjs setup <the project> --secrets` runs | `READY` or `NOT READY: ...` |
+| `/gatecheck programs` | what `node gatecheck.mjs setup <the project> --secrets --programs` runs | `READY` or `NOT READY: ...` |
 | `/gatecheck check` | what `node gatecheck.mjs check <the project>` runs | `READY` or `NOT READY: ...` |
 | `/gatecheck undo` | what `node gatecheck.mjs undo <the project>` runs | `UNDONE` or `NOT UNDONE: ...` |
 | `/gatecheck` | `check` when the project holds a map, `secrets` when it holds none | the same |
@@ -34,6 +35,11 @@ then the hook and the deny rules in Claude Code's own settings for that project.
 are on [the map's page](../../examples/folder-map/README.md#keep-the-ai-out-of-your-secrets); every limit is on
 [the limits page](../../../docs/what-does-not-work-yet.md#secret-files-setup---secrets).
 
+`programs` does the same and switches on Claude Code's own sandbox beside it, so that a program the AI runs cannot open a
+secret file either. It needs Linux with `bubblewrap` and `socat`, or a Mac (never tried by us), and it stops some
+ordinary work of the AI's own commands: [what it stops](../../../docs/what-does-not-work-yet.md#programs-and-the-third-wall-setup---programs).
+`/gatecheck programs` was run by a test, never typed in a session.
+
 Afterwards, start a new session. The command's own sentence:
 
 > Do not count on a session of Claude Code that is already open: start a new one in this folder. In the sessions we tested (Claude Code 2.1.346, print mode, 15 December 2026), a call right after the set-up was not stopped in the open session and one six seconds later was; after an undo, a call right after it was still stopped and one six seconds later was not.
@@ -44,7 +50,7 @@ Afterwards, start a new session. The command's own sentence:
 - Whoever edits the settings can remove it.
 - A secret file whose name is not on the list is not closed unless the map names it.
 - It is about one project. A key in your home folder (`~/.ssh`, `~/.aws`, `~/.gnupg`) is outside the project and is not closed by it.
-- It writes the everyday level of reading shell commands: `npm test`, `node`, `git status` and `git commit` run, and a command line that names a secret file is refused. The hook reads the command line, not what a program does: a program the AI runs can still open a secret file itself and print it. That is the price of this set-up in daily work.
+- It writes the everyday level of reading shell commands: `npm test`, `node`, `git status` and `git commit` run, and a command line that names a secret file is refused. The hook reads the command line, not what a program does: a program the AI runs can still open a secret file itself and print it. That is the price of this set-up in daily work, and `programs` is the way out of it.
 - A search of what files hold (`grep -r`, `rg -uu`) and a git command that prints what files hold (`git show`, `git log -p`) over a folder that holds a secret file are refused, unless the secret files are excluded in a way the hook reads (`grep --exclude=NAME`, `rg -g '!NAME'`, git's `':(exclude)NAME'`). Claude Code's own Grep is let through while its rules for the secret files stand in the project's settings: those leave the files out.
 - Nobody outside the makers has used it.
 

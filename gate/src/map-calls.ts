@@ -118,6 +118,8 @@ export interface MapSetting {
   commands: string[];
   tools: string[];
   level: Level;
+  /** Whether programs may run where the third wall stands (src/system-wall.ts). Only when the config says true. */
+  programs?: true;
 }
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const line = (v: string, max: number) => v.replace(/\s+/g, " ").trim().slice(0, max);
@@ -127,7 +129,7 @@ const line = (v: string, max: number) => v.replace(/\s+/g, " ").trim().slice(0, 
 export function readMapSetting(v: unknown): MapSetting | { problem: string } {
   if (typeof v === "string") return v.trim() === "" ? { problem: 'the config\'s "map" is empty' } : { file: v, commands: [], tools: [], level: "strict" };
   if (!isObject(v)) return { problem: 'the config\'s "map" is neither the path of the map nor an object with "file"' };
-  for (const key of Object.keys(v)) if (!["file", "commands", "tools", "level"].includes(key) && !key.startsWith("_")) return { problem: `the config's "map" has a member this version does not know: ${line(key, 40)}` };
+  for (const key of Object.keys(v)) if (!["file", "commands", "tools", "level", "programs"].includes(key) && !key.startsWith("_")) return { problem: `the config's "map" has a member this version does not know: ${line(key, 40)}` };
   if (typeof v.file !== "string" || v.file.trim() === "") return { problem: 'the config\'s "map" names no "file"' };
   const list = (name: "commands" | "tools", ok: (s: string) => boolean, how: string): string[] | { problem: string } => {
     const l = v[name];
@@ -140,7 +142,8 @@ export function readMapSetting(v: unknown): MapSetting | { problem: string } {
   const tools = list("tools", (s) => /^[A-Za-z0-9_.:-]{1,200}$/.test(s), "tool names");
   if (!Array.isArray(tools)) return tools;
   if (v.level !== undefined && !isLevel(v.level)) return { problem: `the config's "map" has a "level" that is none of ${LEVELS.map((l) => `"${l}"`).join(" and ")}` };
-  return { file: v.file, commands, tools, level: isLevel(v.level) ? v.level : "strict" };
+  if (v.programs !== undefined && typeof v.programs !== "boolean") return { problem: `the config's "map" has "programs" that is neither true nor false` };
+  return { file: v.file, commands, tools, level: isLevel(v.level) ? v.level : "strict", ...(v.programs === true ? { programs: true as const } : {}) };
 }
 
 /** The map as the hook holds it for one call. */
@@ -157,6 +160,8 @@ export interface LoadedMap {
   tools: string[];
   /** How a shell command is read (src/everyday.ts). The everyday level holds only while the map closes no folder. */
   level: Level;
+  /** Programs may run where the third wall stands (src/system-wall.ts). Not when it is absent. */
+  programs?: boolean;
 }
 
 /** Reads the map a hook config names. `configAt` is the config file: a path of the map that does not start at the
@@ -183,7 +188,7 @@ export function loadMap(setting: unknown, configAt: string): LoadedMap {
   } catch {
     return none("the map file is not valid JSON", top); // never the parser's own words: they quote the file
   }
-  return { top, value, problem: null, fingerprint: isObject(value) ? mapFingerprint(value) : null, commands: s.commands, tools: s.tools, level: s.level };
+  return { top, value, problem: null, fingerprint: isObject(value) ? mapFingerprint(value) : null, commands: s.commands, tools: s.tools, level: s.level, ...(s.programs ? { programs: true } : {}) };
 }
 
 /** What the map file a config names holds, for the rules' fingerprint (src/rules.ts, `canonicalRules`): the content
@@ -211,6 +216,10 @@ export interface MapContext {
   /** Given in front of Claude Code only: the deny rules in the project's own settings today (`denyRulesAt`). Asked for
    *  its search tool at the everyday level: see `mapCall`. */
   denied?: () => readonly string[];
+  /** Given in front of Claude Code only, when the config says "programs": why the third wall does not stand at this
+   *  moment, or null when it stands (src/system-wall.ts, `wallGap`). Asked only for a command that would otherwise be
+   *  refused because what it touches cannot be known. */
+  wall?: (command: string) => string | null;
 }
 /** The deny rules in the project's two settings files of Claude Code, as they stand on the disk now. A file that is not
  *  there or cannot be read holds none. */
@@ -920,6 +929,13 @@ export function mapCall(tool: string, args: Record<string, unknown>, c: MapConte
     // settings, the search is let through, and that wall alone holds there. Without them it is refused as before.
     const ruled = tool === "Grep" && context !== null && c.denied !== undefined && secretsRuledOut(c.map.value as ProjectMap, c.denied());
     const verdict = isStop(touches) ? refuse(touches) : judge(touches, c, context, ruled);
+    // A program, or a line that cannot be read: refused for that alone. Where the operating system holds what the map
+    // closes, it may run. A command that is known to touch a closed part never comes here: its code is another.
+    if (tool === "Bash" && c.map.programs && c.wall !== undefined && verdict.stop?.code === "not_known" && typeof args.command === "string") {
+      const gap = args.dangerouslyDisableSandbox === true ? "this command asks to run outside the sandbox" : c.wall(args.command);
+      if (gap === null) return { stop: null, read: [], change: [] };
+      verdict.stop = { ...verdict.stop, why: `${verdict.stop.why} The third wall, which lets programs run, does not hold for this command: ${gap}.` };
+    }
     // Asked for the everyday level, read at the strict one: the refusal says why.
     if (everyday && verdict.stop) verdict.stop = { ...verdict.stop, why: `${verdict.stop.why} ${EVERYDAY_NOT_NOW}` };
     return verdict;

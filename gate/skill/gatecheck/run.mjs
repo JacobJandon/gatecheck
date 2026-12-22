@@ -1,9 +1,10 @@
 // What /gatecheck runs, in a session of Claude Code: ONE of the set-up command's own runs, and nothing else.
-//   node run.mjs <project folder> [secrets | check | undo]
+//   node run.mjs <project folder> [secrets | programs | check | undo]
 // The skill beside this file (SKILL.md) starts it when a person types /gatecheck. It writes no settings itself and
 // knows no second way to write them: it starts gate/scripts/setup.ts, the same command a person runs in a terminal,
 // with one fixed set of arguments for each word, and prints what that command printed.
 //   secrets   setup.ts <project> --secrets    a map that closes the secret files and nothing else, and both walls
+//   programs  setup.ts <project> --secrets --programs    the same, and Claude Code's own sandbox switched on beside them
 //   check     setup.ts <project> --check      reads, writes nothing, ends on READY or NOT READY
 //   undo      setup.ts <project> --undo       takes out what the set-up wrote and nobody changed since
 //   (no word) check when the project holds a map (gatecheck-map.json), secrets when it holds none
@@ -21,7 +22,7 @@ import { existsSync, realpathSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const WORDS = { secrets: ["--secrets"], check: ["--check"], undo: ["--undo"] };
+const WORDS = { secrets: ["--secrets"], programs: ["--secrets", "--programs"], check: ["--check"], undo: ["--undo"] };
 const say = (line = "") => console.log(line);
 /** Nothing was started: why, in plain words. Exit 0, so that the words reach the person. */
 const nothing = (why) => {
@@ -33,7 +34,7 @@ const [projectArg, ...words] = process.argv.slice(2);
 const [major, minor] = process.versions.node.split(".").map(Number);
 if (major < 22 || (major === 22 && minor < 18)) nothing(`the set-up command needs Node 22.18 or newer, and this is Node ${process.versions.node}.`);
 if (!projectArg || !existsSync(projectArg) || !statSync(projectArg).isDirectory()) nothing("the project's folder was not handed over, or is not a folder.");
-if (words.length > 1 || (words.length === 1 && !Object.hasOwn(WORDS, words[0]))) nothing("/gatecheck takes one word at most: secrets, check or undo.");
+if (words.length > 1 || (words.length === 1 && !Object.hasOwn(WORDS, words[0]))) nothing("/gatecheck takes one word at most: secrets, programs, check or undo.");
 
 const here = dirname(realpathSync(fileURLToPath(import.meta.url)));
 const setup = resolve(here, "..", "..", "scripts", "setup.ts");

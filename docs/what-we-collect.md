@@ -41,7 +41,7 @@ installed package holds a native addon.
 - `gate/test/no-network.test.ts` › "the hook's own files: fetch is called at three places, each behind a setting that is off unless set; no other way out is named; no installed package holds a native addon"
 - `gate/scripts/agent-hook.ts:229` has `if (refresh?.url) {`
 - `gate/scripts/agent-hook.ts:166` has `if (state && (config.witness?.url || config.registrarHeads?.url)) {`
-- `gate/scripts/agent-hook.ts:315` has `if (config.report?.url && config.report.token && !testClock) {`
+- `gate/scripts/agent-hook.ts:323` has `if (config.report?.url && config.report.token && !testClock) {`
 
 What it keeps on your own machine, when you give it a `state` folder: a line for each call (`calls.jsonl`), a line
 for each decision (`decisions.jsonl`), the key that signs them, and, once a marked call is let through, two files
@@ -58,7 +58,7 @@ first keeps the text of that file, for its owner only (`before-` and the file's 
 it, byte for byte, and takes the copy away.
 
 - `gate/test/setup.test.ts` › "--undo GIVES A PERSON'S OWN SETTINGS FILE BACK BYTE FOR BYTE, however it was written: with their own hook, rules, model and values, and with the variable the set-up needs already set to anything; what they changed since is kept, and no copy of the file is left anywhere"
-- `gate/scripts/setup.ts:564` has `const beforeFile = (state: string, file: string) => join(state, `
+- `gate/scripts/setup.ts:584` has `const beforeFile = (state: string, file: string) => join(state, `
 
 What the hook looks at in your project to answer a call: the map, the names of files and folders, git's own index,
 the ignore files (for a line that lets a hidden file back in), and the rules in Claude Code's settings (before a search
@@ -80,8 +80,8 @@ hook refused because it carried the marker of a closed folder (the set-up's `--t
 that folder's content.
 
 - `gate/test/no-network.test.ts` › "on your own machine, by default: the call log and the decision log keep the command text, each line as it was before `logArguments` reached the decision log; the folder and its files are for their owner only"
-- `gate/scripts/agent-hook.ts:291` has `arguments: withArgs ? c.args : {}`
-- `gate/scripts/agent-hook.ts:287` has `const withArgs = keep && results[i].map?.refused !== "tripwire";`
+- `gate/scripts/agent-hook.ts:299` has `arguments: withArgs ? c.args : {}`
+- `gate/scripts/agent-hook.ts:295` has `const withArgs = keep && results[i].map?.refused !== "tripwire";`
 - `gate/test/tripwire.test.ts` › "the set-up with --tripwire, then the real hook: a marker in each closed folder and none in an open one; kept out of git by the exclude file and never .gitignore; --check reads them; a call that brings one back is refused and its line keeps no argument; other calls are decided as before"
 
 With `logArguments: false`, no file the hook writes holds a text taken from a call's arguments: not the call log, not
@@ -97,7 +97,7 @@ folder was searched for every text of every call's arguments, the folders and th
 
 - `gate/test/no-network.test.ts` › "WITH logArguments SET TO FALSE (claude-code): no command, no path and no other text of a call's arguments is in any file the hook writes: the call log, the decision log, the counts, a witness's receipts; the answers are the same and every line is signed"
 - `gate/test/hook.test.ts` › "decisionLine: with the arguments kept it is the replay's own line; without, the target, the merchant, the instrument and the category are out of the action and the reason, also a long target that the reason names shortly, and the two hashes over them are gone"
-- `gate/scripts/agent-hook.ts:297` has `decisionLine({ line: 0, at: at.toISOString(), ...r.decision }, keep)`
+- `gate/scripts/agent-hook.ts:305` has `decisionLine({ line: 0, at: at.toISOString(), ...r.decision }, keep)`
 - `gate/src/hook.ts:383` has `export function decisionLine(d: ReplayDecision, keepArguments: boolean)`
 
 In a project with a map of folders (the file `gatecheck-map.json`, named by the config's `map`), a line of the
@@ -111,7 +111,7 @@ and the numbers stay. A number does say which entry of your map a call touched, 
 
 - `gate/test/map-hook.test.ts` › "with `logArguments: false` no file of the hook holds the path that was asked about, and the map's numbers stay"
 - `gate/test/map-hook.test.ts` › "stopped unless allowed: what the list opens is let through, to read and to change, and everything else is refused"
-- `gate/scripts/agent-hook.ts:304` has `summary: r.map?.refused ? mapLogSummary(r.map.refused, r.map.entry) : r.reason,`
+- `gate/scripts/agent-hook.ts:312` has `summary: r.map?.refused ? mapLogSummary(r.map.refused, r.map.entry) : r.reason,`
 
 Since 13 December 2026 a rule can mark a shell command that is not known to only read (`notReadOnly`).
 The decision line of a call it marks carries one more member in its `action`, `because`: one of twelve fixed
@@ -183,12 +183,15 @@ submitted, not while it is typed: in the sessions we ran, Claude Code sent reque
 the hook's answer was used, unless the setting `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` was on. That is why the
 hook reads one variable of its environment, that one, as a yes or a no, and writes into the line and says in its
 answer whether it was set. Started with `--agent qwen` it reads one more, `QWEN_HOME`, to know where Qwen Code keeps
-its notes about this project. It reads no other variable by name, and writes neither value into a file. (Where your
+its notes about this project. With the third wall asked for (`setup --programs`) it reads a third, `CLAUDE_CONFIG_DIR`, to find your
+own settings of Claude Code, and looks in them, in the project's and in an organisation's for the sandbox alone: whether it is on
+and what it leaves open. It reads no other variable by name, and writes none of the three, and nothing of those settings, into a file. (Where your
 home folder is, it asks Node.js, which looks at `HOME`.)
 
 - `gate/test/no-network.test.ts` › "the hook's own files: fetch is called at three places, each behind a setting that is off unless set; no other way out is named; no installed package holds a native addon"
 - `gate/scripts/agent-hook.ts:189` has `const trafficSetting = (process.env[TRAFFIC_ENV] ?? "") !== "";`
 - `gate/scripts/agent-hook.ts:258` has `const qwen = agent.name === "qwen" ? qwenBase(process.env.QWEN_HOME, homedir()) : null;`
+- `gate/scripts/agent-hook.ts:264` has `const ownSettings = process.env.CLAUDE_CONFIG_DIR;`
 - `gate/test/repository.test.ts` › "the documentation the stop rests on is quoted with its day and its address, and what it does not say is written down"
 
 Since 13 December 2026 every line the hook writes names the rules it was decided under: one more member,

@@ -418,6 +418,8 @@ export interface CheckReads {
   real: (path: string) => string;
   /** Whether a file stands at a path named from the root. */
   there: (path: string) => boolean;
+  /** Why the third wall does not stand, or null when it does (src/system-wall.ts), for a config that asks for it. */
+  wall?: (map: ProjectMap, top: string, rulesAt: string, config: Record<string, unknown>) => string | null;
 }
 /** What the handlers start and is not on the disk: the hook's folder was moved or deleted, or `node` was. A name that
  *  is not a path from the root (`node`, found by the PATH) cannot be looked for here. */
@@ -456,6 +458,11 @@ export function checkSetUp(files: { name: string; value: unknown }[], folder: st
     for (const w of wrong) bad(w);
     if (!wrong.length) lines.push(`Second wall: the ${want.deny.length} rules the map asks for today are in "permissions.deny"${want.fromDisk ? " (some were made from what stands in a closed folder today)" : ""}.`);
     for (const line of want.notSaid) lines.push(`  NOT CLOSED BY THE SETTINGS: ${line}`);
+    if (isObject(config.map) && config.map.programs === true) {
+      const gap = reads.wall === undefined ? "this check did not look" : reads.wall(map.value as ProjectMap, map.top, rulesAt, config);
+      if (gap === null) lines.push("Third wall: Claude Code's sandbox is switched on in the settings, and it shuts what the map closes to programs too.");
+      else bad(`THE THIRD WALL DOES NOT STAND: ${gap}. Until it does, a program is refused where the map closes a folder, and can open a secret file where the map closes only those.`);
+    }
     if (!setUp.prompt.length) bad(`a rules file names a map of folders and the hook is not on ${PROMPT_EVENT}: with a map that cannot be read, or that opens nothing, no prompt is stopped and only the tool calls are refused.`);
   }
   return { lines, problems, setUp };
@@ -465,12 +472,14 @@ export function checkSetUp(files: { name: string; value: unknown }[], folder: st
 export const SETTINGS_NOTE = ".gatecheck/settings-written.json";
 /** That note as read: for each settings file, the rules the command wrote, the map's fingerprint then, and whether it
  *  wrote the variable (`traffic`). A note that is not of this shape counts as no note: nothing is taken for ours. */
-export function readSettingsNote(v: unknown): Record<string, { deny: string[]; map: string | null; traffic?: Wrote }> {
+export function readSettingsNote(v: unknown): Record<string, { deny: string[]; map: string | null; traffic?: Wrote; wall?: unknown }> {
   const files = isObject(v) && isObject(v.files) ? v.files : {};
-  const out: Record<string, { deny: string[]; map: string | null; traffic?: Wrote }> = {};
+  const out: Record<string, { deny: string[]; map: string | null; traffic?: Wrote; wall?: unknown }> = {};
   for (const [name, f] of Object.entries(files)) {
     if (!isObject(f) || !Array.isArray(f.deny)) continue;
     out[name] = { deny: f.deny.filter((r): r is string => typeof r === "string"), map: typeof f.map === "string" ? f.map : null };
+    // What was written for the third wall, as it stands: src/system-wall.ts reads it (`readWallNote`).
+    if (isObject(f.wall)) out[name].wall = f.wall;
     // What is put back is one short value under one known name, whoever wrote the note.
     if (isObject(f.traffic)) {
       const was = f.traffic.was;

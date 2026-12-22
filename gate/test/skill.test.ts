@@ -76,12 +76,12 @@ test("THE SKILL'S FILE: it is named gatecheck, only a person starts it, it start
   for (const said of ["`READY`", "`NOT READY:`", "`UNDONE`", "`NOT UNDONE:`", "`NOT RUN:`", "Start a new session", "it is not a sandbox", "it reads what the\n   AI asks to do before it runs", "whoever edits the settings can remove it", "a secret file whose name is not on the\n   list is not closed unless the map names it", "Do not run any other command for this.", "Do not write or change `gatecheck-map.json`, `gatecheck-hook-config.json`\nor anything under `.claude/` yourself", "Do not say works, safe or secure"]) assert.equal(body.includes(said), true, said);
 });
 
-test("THE PROGRAM WRITES NOTHING ITSELF AND KNOWS NO SECOND WAY TO WRITE SETTINGS: it imports nothing that writes a file, starts one program (the set-up command, two folders up from its real place), and hands it one of three fixed sets of arguments", () => {
+test("THE PROGRAM WRITES NOTHING ITSELF AND KNOWS NO SECOND WAY TO WRITE SETTINGS: it imports nothing that writes a file, starts one program (the set-up command, two folders up from its real place), and hands it one of four fixed sets of arguments", () => {
   const imports = [...runText.matchAll(/^import \{([^}]+)\} from "([^"]+)";$/gm)].map((m) => [m[2], m[1].split(",").map((n) => n.trim()).sort().join(" ")]);
   assert.deepEqual(imports, [["node:child_process", "spawnSync"], ["node:fs", "existsSync realpathSync statSync"], ["node:path", "dirname join resolve"], ["node:url", "fileURLToPath"]]);
   assert.equal(/writeFile|appendFile|mkdir|rmSync|unlink|rename|copyFile|cpSync|createWriteStream|symlink/.test(runText), false, "it names no call that writes");
   assert.equal(runText.match(/spawnSync\(/g)!.length, 1, "one program is started, once");
-  assert.match(runText, /const WORDS = \{ secrets: \["--secrets"\], check: \["--check"\], undo: \["--undo"\] \};/);
+  assert.match(runText, /const WORDS = \{ secrets: \["--secrets"\], programs: \["--secrets", "--programs"\], check: \["--check"\], undo: \["--undo"\] \};/);
   assert.match(runText, /spawnSync\(process\.execPath, \["--disable-warning=ExperimentalWarning", setup, project, \.\.\.WORDS\[word\]\], /, "the project's folder and the fixed arguments, and nothing a person typed");
   assert.match(runText, /const setup = resolve\(here, "\.\.", "\.\.", "scripts", "setup\.ts"\);/);
   assert.equal(/shell: true|exec\(|execSync/.test(runText), false, "no shell");
@@ -136,7 +136,7 @@ test("ANY OTHER WORD STARTS NOTHING: a word that is not on the list, two words, 
   const before = tree(p.top), homeBefore = tree(p.home);
   for (const words of [["everything"], ["secrets", "now"], ["--secrets"], ["--undo"], ["--open", "src"], ["secrets;", "touch", "x"], ["$(touch x)"], ["check", "&&", "touch", "x"], ["SECRETS"], [""], ["../.."]]) {
     const r = p.run([p.top, ...words]);
-    assert.deepEqual([r.status, r.out], [0, "NOT RUN: /gatecheck takes one word at most: secrets, check or undo. Nothing was started and nothing was written.\n"], words.join(" "));
+    assert.deepEqual([r.status, r.out], [0, "NOT RUN: /gatecheck takes one word at most: secrets, programs, check or undo. Nothing was started and nothing was written.\n"], words.join(" "));
     assert.deepEqual([tree(p.top), tree(p.home)], [before, homeBefore], words.join(" "));
   }
   for (const args of [[], [join(p.root, "nowhere"), "secrets"], [join(p.top, "src", "main.ts"), "secrets"]]) {

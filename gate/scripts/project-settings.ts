@@ -34,6 +34,7 @@
 // when setting up or removing.
 // What the stop does and does not do, and what was run: src/repository.ts.
 import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { HOOK_STARTER } from "../src/hook-file.ts";
@@ -44,6 +45,7 @@ import { DENY_DOCS_READ_ON, DENY_LIMITS, SETTINGS_NOTE, SET_UP_NOT_READ, checkSe
 import { ruleSentence, PROMPT_EVENT, TRAFFIC_ENV } from "../src/repository.ts";
 import { whyNotLoaded } from "../src/packages.ts";
 import { rulesFingerprint } from "../src/rules.ts";
+import { PROGRAMS_DOES_NOT, PROGRAMS_FOLDER_DOES_NOT, PROGRAMS_SECRETS_DOES_NOT, closesFolder, readWallNote, wallFor, wallGap, withWall, withoutWall, type WallNote } from "../src/system-wall.ts";
 
 const USAGE = "usage: project-settings.ts <project folder> <hook config> [--shared] [--prompt-stop] [--node <path>] [--hook <path>] [--timeout <seconds>]\n       project-settings.ts --check <project folder | settings file>\n       project-settings.ts --remove <project folder> [--shared]";
 const fail = (why: string): never => {
@@ -75,6 +77,8 @@ function settingsFile(at: string): Record<string, unknown> | null {
   return isObject(v) ? v : fail(`${at} does not hold a JSON object. It was left untouched.`);
 }
 const isFolder = (at: string) => existsSync(at) && statSync(at).isDirectory();
+/** The signed log's folder a config names, from the root, or null. */
+const stateOf = (config: Record<string, unknown>): string | null => (typeof config.state !== "string" ? null : /^~(?=\/|$)/.test(config.state) ? join(homedir(), config.state.slice(1)) : config.state);
 const say = (line = "") => console.log(line);
 /** What stands in a folder of the project today, by name. A link is not followed: it counts as a file. */
 const lister = (top: string): Lister => (folder) => {
@@ -132,6 +136,7 @@ if (flags.has("--check")) {
     ours: (top) => Object.values(readNote(top)).flatMap((n) => n.deny),
     real,
     there: existsSync,
+    wall: (map, top, rulesAt, config) => wallGap(map, new Date(), { top, configAt: rulesAt, state: stateOf(config), ...(process.env.CLAUDE_CONFIG_DIR ? { configDir: process.env.CLAUDE_CONFIG_DIR } : {}) }),
   }, new Date());
   for (const line of found.lines) say(line);
   say(found.problems.length ? `${found.problems.length} problem${found.problems.length === 1 ? "" : "s"} found.` : "Nothing wrong was found in what was read.");
@@ -149,8 +154,9 @@ if (flags.has("--remove")) {
   // The deny rules and the variable this command wrote into this file, by its note; what a person wrote stays.
   const note = readNote(resolve(rest[0])), name = basename(at);
   const unhooked = withoutHook(before!, note[name]?.traffic), took = unhooked.took;
-  const { settings, took: tookDeny } = withoutDeny(unhooked.settings, note[name]?.deny ?? []);
-  if (!took.tool && !took.prompt && !took.traffic && !tookDeny.length) fail(`${at} holds nothing of this hook. It was left untouched.`);
+  const wallNote = readWallNote(note[name]?.wall);
+  const { settings, took: tookDeny } = withoutDeny(withoutWall(unhooked.settings, wallNote), note[name]?.deny ?? []);
+  if (!took.tool && !took.prompt && !took.traffic && !tookDeny.length && !wallNote) fail(`${at} holds nothing of this hook. It was left untouched.`);
   if (Object.keys(settings).length) writeFileSync(at, JSON.stringify(settings, null, 2) + "\n");
   else rmSync(at);
   if (note[name]) (delete note[name], writeNote(resolve(rest[0]), note));
@@ -158,6 +164,7 @@ if (flags.has("--remove")) {
   const left = trafficSet(settings);
   if (left !== null) say(`Kept in "env": ${TRAFFIC_ENV}, "${left.slice(0, 40)}". This command did not write it, or holds no note that it did.`);
   if (tookDeny.length) say(`Taken out of "permissions.deny": the ${tookDeny.length} rule${tookDeny.length === 1 ? "" : "s"} this command wrote for the map of folders. A rule you wrote yourself is kept.`);
+  if (wallNote) say('Taken out of "sandbox": what this command wrote for the third wall. What stood there before it is back.');
   say(Object.keys(settings).length ? "What else the file held is kept." : "The file held nothing else and was removed.");
   say("Do not count on a session that is already open: start a new one.");
   process.exit(0);
@@ -198,10 +205,10 @@ let after: Record<string, unknown>;
 // The second wall: what this command wrote before is taken out, and what the map asks for today is put in.
 const note = readNote(project), noteName = basename(settingsAt);
 const want = map ? mapDenyRules(map.value as ProjectMap, new Date(), lister(project)) : null;
-let wrote: string[] = [];
+let wrote: string[] = [], wall: WallNote | undefined;
 try {
   after = withHook(before ?? {}, ours!);
-  after = withoutDeny(after, note[noteName]?.deny ?? []).settings;
+  after = withoutWall(withoutDeny(after, note[noteName]?.deny ?? []).settings, readWallNote(note[noteName]?.wall));
   if (want) {
     // A rule this command wrote before keeps its place in the list, and a new one goes to the end. The map's rules
     // come in the order of the names on the disk, and the first run makes new names there (.claude/, .gatecheck/):
@@ -210,6 +217,12 @@ try {
     const put = withDeny(after, [...was.filter((r) => want.deny.includes(r)), ...want.deny.filter((r) => !was.includes(r))]);
     after = put.settings;
     wrote = put.added;
+    // The third wall, when the config asks for it: Claude Code's own sandbox, which keeps these rules for programs too.
+    if (map!.programs) {
+      const boxed = withWall(after, wallFor(map!.value as ProjectMap, new Date(), { top: project, configAt, state: stateOf(config!), rules: want.deny }));
+      after = boxed.settings;
+      wall = boxed.note;
+    }
   }
 } catch (e) {
   fail(`${settingsAt}: ${(e as Error).message}. It was left untouched.`);
@@ -220,7 +233,7 @@ writeFileSync(settingsAt, JSON.stringify(inOrderOf(before ?? {}, after!), null, 
 // Whether this command wrote the variable: now, or in an earlier run (the note then says what stood there first).
 const own = trafficSet(before), stood = isObject(before?.env) ? before.env[TRAFFIC_ENV] : undefined;
 const traffic: Wrote | undefined = note[noteName]?.traffic ?? (promptStop && own === null ? (stood === undefined ? {} : { was: stood as Wrote["was"] }) : undefined);
-if (wrote.length || traffic) note[noteName] = { deny: wrote, map: map?.fingerprint ?? null, ...(traffic ? { traffic } : {}) };
+if (wrote.length || traffic || wall) note[noteName] = { deny: wrote, map: map?.fingerprint ?? null, ...(traffic ? { traffic } : {}), ...(wall ? { wall } : {}) };
 else delete note[noteName];
 if (map || traffic || existsSync(noteAt(project))) writeNote(project, note);
 say(`${before === null ? "Written" : "Added to what was there"}: ${settingsAt}`);
@@ -243,6 +256,10 @@ if (map && want) {
   for (const line of want.notSaid) say(`  NOT CLOSED BY THE SETTINGS: ${line}`);
   say(`  What these rules do not stop (Claude Code's documentation, read on ${DENY_DOCS_READ_ON}, and our own runs):`);
   for (const limit of DENY_LIMITS) say(`    ${limit}`);
+  if (map.programs) {
+    say('Third wall: Claude Code\'s own sandbox for shell commands, switched on in "sandbox". The operating system then keeps what the map closes from the programs the AI runs too.');
+    for (const l of [...(closesFolder(map.value as ProjectMap, new Date()) ? PROGRAMS_FOLDER_DOES_NOT : PROGRAMS_SECRETS_DOES_NOT), ...PROGRAMS_DOES_NOT]) say(`    ${l}`);
+  }
   say(`  Which rules were written is noted in ${noteAt(project)}: --remove takes out those and no rule you wrote.`);
 }
 if (typeof config!.state !== "string") say('This config names no "state" folder: the hook will decide and write no log.');

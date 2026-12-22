@@ -27,7 +27,9 @@ Six words, used all through:
   runs. [A hook that stays](what-is-in-it.md#a-hook-that-stays) is for an organisation with an administrator; it
   was never installed on a real machine.
 - **A program the AI runs can open a closed file itself.** The hook reads the command line, not what the program
-  does. A test, a build or a script the AI wrote a moment before can read a closed file and print it.
+  does. A test, a build or a script the AI wrote a moment before can read a closed file and print it. For Claude Code you
+  can ask for [a third wall](#programs-and-the-third-wall-setup---programs) against that. It is off by default, and it stops
+  some ordinary work too.
 - **A file can reach the model with no tool call.** A file you name with @ in a prompt is read by the AI tool
   itself, so the hook never sees it. In Claude Code the second wall stopped that in our runs. The other AI tools
   have only the hook.
@@ -230,6 +232,37 @@ The command prints these lines, word for word:
 - **`/gatecheck` inside Claude Code** was never typed in an interactive session, and nobody outside the makers has
   installed it. Only a person starts it. A `Read` of `.env` right after `/gatecheck secrets`, in the same session,
   brought the value back (twice): start a new session.
+
+## Programs, and the third wall (`setup --programs`)
+
+It is off unless you ask for it, for Claude Code only. It switches on Claude Code's own sandbox for shell commands, so that
+the operating system keeps what the map closes from the programs the AI runs. The command prints these lines, word for
+word. While a folder is closed:
+
+- Commits stay with you: the AI may not commit while a folder is closed. git's store is shut to programs, so a test or a build that asks git for something fails.
+- It holds only while the rest of the project is open to change. A map that closes everything but a folder needs the closed files for its tests, so there a test run stays refused until you list it.
+
+With `--secrets`:
+
+- A program that needs a secret file does not get it: a test or an app that loads .env fails, or runs without it, when the AI starts it.
+- A secret file that was once committed: a program can ask git for the old copy. The hook refuses the git commands that name it, and cannot see one inside a program.
+
+In both:
+
+- Some work stops for the AI's own commands: a database or a server on this machine, Docker, a dev server you open in your browser, a push over SSH. Claude Code's sandbox shuts those, and it asks you before a command reaches a new website. Run them yourself, or take this wall out again.
+- Claude Code's own pages say: "Bash sandboxing isn't a security boundary." It is one more wall, not a safe.
+- A session that somebody starts with other settings on its command line, or a command a person types after "!", does not have it.
+- Two sessions under one folder at the same moment: now and then a command does not start ("bwrap: Can't find source path"). Nothing got through by it: run the command again. The sandbox can also leave empty files behind in .git.
+- Run on one Linux laptop with Claude Code 2.1.346, with commands we wrote. Never on a Mac. On Windows it is not there.
+
+- **What ran** (22 December 2026, Claude Code 2.1.346, print mode, a stand-in for the model, one Linux laptop; to do it
+  again: `CLAUDE_BIN=/path/to/claude LIVE_ONLY="programs-folder programs-secrets" scripts/live-folders.sh`). A folder closed
+  and the rest open: 0 of the 12 ways reached the closed file, `npm test`, `node` and Python ran, and six programs that
+  opened it, opened it through a link, asked git for the old copy, moved its folder, wrote into the hook's files or listed
+  the key's folder all came back with nothing. With `--secrets`: 0 of 12, six everyday commands of six ran, and one of the
+  six programs got through, the one that asks git for a secret file that was committed.
+- **The hook reads the settings again at every call.** When a part of the wall is missing or was widened, it reads
+  strictly, as without this wall, and the refusal says why. It cannot see that the sandbox itself has a hole.
 
 ## The stop before the model ("No AI on our code.")
 

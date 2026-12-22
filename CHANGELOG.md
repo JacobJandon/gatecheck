@@ -15,6 +15,10 @@ one will hold. What does not work yet is in `docs/what-does-not-work-yet.md`.
   (`--all` prints the whole account), closes a folder with `--close <folder>`, lists a command the AI may run
   while a folder is closed with `--run "<exact command>"`, and in a git repository keeps its own files out of
   git by the repository's own exclude file.
+- **A third wall, on request** (`setup --programs`, `gate/src/system-wall.ts`): Claude Code's own sandbox, switched on with
+  the map's rules, so that a program the AI runs cannot open a closed file either. While a folder is closed and the
+  rest is open, tests, builds and scripts then run without being listed. The hook reads at every call whether the
+  wall stands. Off by default: it stops some ordinary work too.
 - **The hook** (`gate/scripts/agent-hook.mjs`, `gate/src/hook.ts`): a command an AI tool runs before each tool
   call. When a part of the hook is gone the starter refuses the call. A call you did not mark passes with no
   opinion; a call you marked is let through, put to a person, or refused, by your rules. An agent whose passport

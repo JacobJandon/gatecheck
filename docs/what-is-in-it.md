@@ -21,6 +21,8 @@ Commands on this page are run from the folder this repository is in.
 - **Secret files closed by name** (`gate/src/secrets.ts`, `gate/src/everyday.ts`, `gate/skill/gatecheck/`).
   `setup --secrets`, and `/gatecheck` typed inside Claude Code. A secret file whose name is not on the list is not
   closed unless the map names it.
+- **The third wall, on request** (`gate/src/system-wall.ts`; `setup --programs`): Claude Code's own sandbox, switched on so
+  that the programs the AI runs cannot open what the map closes.
 - **The self-test** (`gate/scripts/try-it.ts`, `gate/src/try-yours.ts`): `node gatecheck.mjs try`. See
   [check it yourself](check-it-yourself.md).
 - **Six AI tools, one hook** (`gate/src/agents.ts`; `gate/src/setup-codex.ts`, `setup-gemini.ts`, `setup-qwen.ts`,

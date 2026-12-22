@@ -173,6 +173,12 @@ export function withCommands(config: Record<string, unknown>, commands: string[]
   return added.length ? { config: { ...config, map: { ...map, commands: [...had, ...added] } }, added } : { config, added };
 }
 
+/** `config` with the third wall asked for ("programs": true in its "map"); `asked` is false when it already was. */
+export function withPrograms(config: Record<string, unknown>): { config: Record<string, unknown>; asked: boolean } {
+  const map = typeof config.map === "string" ? { file: config.map } : (config.map as Record<string, unknown>);
+  return map.programs === true ? { config, asked: false } : { config: { ...config, map: { ...map, programs: true } }, asked: true };
+}
+
 /** The map a set of options asks for. `open`: paths as they go into the map (a folder ends with "/"). `contact` is
  *  a role, never a person's name. `secrets`: whether the map closes the secret files (src/secrets.ts) by their
  *  names; it does unless this is false. Returns what is wrong, in words, when the options make no map that reads. */
@@ -193,12 +199,12 @@ export function newMap(o: { start: Start; open: { path: string; may: Act }[]; cl
 
 /** The hook's config the command writes: the example's (examples/folder-map/hook-config.json), naming the map
  *  beside it, and the folder for the signed log when there is one. `state` is from the root and outside the project. */
-export function newConfig(state?: string, level: Level = "strict", commands: string[] = []): Record<string, unknown> {
+export function newConfig(state?: string, level: Level = "strict", commands: string[] = [], programs = false): Record<string, unknown> {
   return {
     _about: `Written by the one-step set-up. "map" names the map file beside this file; the hook reads it again before every call, and a call must pass the map AND the rules in "tools". "tools" is empty: put your own rules in it. "state" is the folder of the signed log, outside the project; the key that signs it stands there and is never printed.${level === "everyday" ? ` "level": "everyday" reads shell commands at the everyday level (gate/src/everyday.ts): every program runs, except a command line that names a secret file or reads a whole folder that holds one; it holds only while the map closes no folder. Take "level" out for the strict level.` : ""}`,
     policy: { mode: "auto", perActionLimitCents: 0, dailyLimitCents: 0, destructive: "review" },
     tools: [],
-    map: level === "everyday" ? { file: MAP_FILE, level } : commands.length ? { file: MAP_FILE, commands: [...new Set(commands)] } : MAP_FILE,
+    map: level === "everyday" || commands.length || programs ? { file: MAP_FILE, ...(level === "everyday" ? { level } : commands.length ? { commands: [...new Set(commands)] } : {}), ...(programs ? { programs } : {}) } : MAP_FILE,
     ...(state !== undefined ? { state } : {}),
   };
 }

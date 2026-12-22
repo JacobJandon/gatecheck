@@ -51,6 +51,9 @@
 //      --close names a folder the agent may not work in (`:ask`: stopped until approved). A new map needs --start
 //      beside it. On a map that is there it may only narrow what the map allows: the one change made to such a map.
 //      --run puts one exact command line in the hook's config, to be let through as written; not at the everyday level.
+//      --programs asks for the third wall (src/system-wall.ts): Claude Code's own sandbox for shell commands, so that every
+//      program runs and the operating system keeps what the map closes from it. For Claude Code, on Linux or a Mac, and
+//      only with a map that leaves the rest open to change. It is never the default: the sandbox shuts other things too.
 //   The account on the screen fits one page; --all prints every line of it.
 //   2. THE HOOK'S CONFIG (gatecheck-hook-config.json, beside the map). One that is there is kept. One that is there
 //      and does not load, or names another map, stops the command: nothing more is written.
@@ -118,11 +121,12 @@ import { QWEN_ALWAYS, QWEN_FOLDER, QWEN_SETTINGS_FILE, QWEN_SETUP_DOES_NOT, qwen
 import { OPENCODE_ALWAYS, OPENCODE_FOLDER, OPENCODE_PLUGIN_FILE, OPENCODE_SETUP_DOES_NOT, opencodeClientMessage, opencodeLastLine, opencodePluginText, opencodeVerdict, readOpencodePlugin, type OpencodeFound } from "../src/setup-opencode.ts";
 import { SECRETS_LIMITS, SECRET_NAMES } from "../src/secrets.ts";
 import { EVERYDAY_DOES_NOT, EVERYDAY_NOT_NOW, LEVEL_DOES_NOT, LEVEL_WORDS, everydayHolds, isLevel, type Level } from "../src/everyday.ts";
-import { CLIENT_FOLDER, CONFIG_FILE, MESSAGE_FILE, MESSAGE_LIMITS, OPEN_SESSION_LINE, PAGE_FILES, PAID_LINE, PLAIN_FILE, SECRETS_MODE_LINE, SECRETS_SETUP_DOES_NOT, SETUP_DOES_NOT, SETUP_NOTE, STARTS, START_WORDS, clientMessage, closedEverywhere, lastLine, newConfig, newMap, plainLines, readFolder, readOpen, readSetupNote, setupNoteText, shortAnswers, verdict, withClosed, withCommands, type Found, type SetupNote, type SigningKey, type Start } from "../src/setup.ts";
+import { PROGRAMS_DOES_NOT, PROGRAMS_FOLDER_DOES_NOT, PROGRAMS_ON, PROGRAMS_SECRETS_DOES_NOT, closesFolder, wallGap } from "../src/system-wall.ts";
+import { CLIENT_FOLDER, CONFIG_FILE, MESSAGE_FILE, MESSAGE_LIMITS, OPEN_SESSION_LINE, PAGE_FILES, PAID_LINE, PLAIN_FILE, SECRETS_MODE_LINE, SECRETS_SETUP_DOES_NOT, SETUP_DOES_NOT, SETUP_NOTE, STARTS, START_WORDS, clientMessage, closedEverywhere, lastLine, newConfig, newMap, plainLines, readFolder, readOpen, readSetupNote, setupNoteText, shortAnswers, verdict, withClosed, withCommands, withPrograms, type Found, type SetupNote, type SigningKey, type Start } from "../src/setup.ts";
 
 const USAGE = [
-  "usage: setup <project folder> [--start closed|ask|read|open] [--open <folder>[:read|change]]... [--close <folder>[:ask]]... [--run <exact command>]... [--contact <role>] [--state <folder>] [--shared] [--out <folder>] [--agent claude|codex|gemini|qwen|opencode] [--no-secrets] [--level strict|everyday] [--tripwire | --no-tripwire] [--all]",
-  "       setup <project folder> --secrets [--level everyday|strict] [--state <folder>] [--shared | --agent codex|gemini|qwen|opencode] [--all]",
+  "usage: setup <project folder> [--start closed|ask|read|open] [--open <folder>[:read|change]]... [--close <folder>[:ask]]... [--run <exact command>]... [--programs] [--contact <role>] [--state <folder>] [--shared] [--out <folder>] [--agent claude|codex|gemini|qwen|opencode] [--no-secrets] [--level strict|everyday] [--tripwire | --no-tripwire] [--all]",
+  "       setup <project folder> --secrets [--programs] [--level everyday|strict] [--state <folder>] [--shared | --agent codex|gemini|qwen|opencode] [--all]",
   "       setup <project folder> --check",
   "       setup <project folder> --undo",
 ].join("\n");
@@ -162,7 +166,7 @@ const flags = new Set<string>(), valued: Record<string, string> = {}, opened: st
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a === "--all") all = true;
-  else if (["--shared", "--check", "--undo", "--secrets", "--no-secrets", "--tripwire", "--no-tripwire"].includes(a)) flags.add(a);
+  else if (["--shared", "--check", "--undo", "--secrets", "--no-secrets", "--tripwire", "--no-tripwire", "--programs"].includes(a)) flags.add(a);
   else if (a === "--open") opened.push(argv[++i] ?? notReady(`--open names no folder. Nothing was written.`, 2));
   else if (a === "--close") closing.push(argv[++i] ?? notReady(`--close names no folder. Nothing was written.`, 2));
   else if (a === "--run") runs.push(argv[++i] ?? notReady(`--run names no command. Nothing was written.`, 2));
@@ -187,6 +191,9 @@ if (levelAsked !== undefined && !isLevel(levelAsked)) notReady(`--level is every
 /** How the hook reads a shell command, for a config this command writes: everyday for --secrets, strict otherwise. */
 const level: Level = (levelAsked as Level | undefined) ?? (secretsOnly ? "everyday" : "strict");
 if (runs.length && level === "everyday") notReady(`--run lists a command for the strict level, and at the everyday level every program already runs. Nothing was written.`, 2);
+
+/** The third wall (src/system-wall.ts): Claude Code's own sandbox, so that programs run and still cannot open what is closed. */
+const programsAsked = flags.has("--programs");
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isFolder = (at: string) => existsSync(at) && statSync(at).isDirectory();
@@ -258,11 +265,24 @@ function configWhy(): string | null {
   }
   return null;
 }
+/** Why this machine cannot start Claude Code's sandbox, or null. On Linux its two programs are looked for, and one is
+ *  started on `true`; on a Mac the sandbox is a part of the system, and was never tried by us. */
+function systemGap(): string | null {
+  if (process.platform === "darwin") return null;
+  if (process.platform !== "linux") return "Claude Code has no sandbox for commands on this system";
+  const there = (name: string) => (process.env.PATH ?? "").split(":").some((d) => d !== "" && existsSync(join(d, name)));
+  const gone = [["bwrap", "bubblewrap"], ["socat", "socat"]].filter(([name]) => !there(name)).map(([, packed]) => packed);
+  if (gone.length) return `this machine lacks ${gone.join(" and ")}, which Claude Code's sandbox needs. Install ${gone.length > 1 ? "both" : "it"} (for example: sudo apt install ${gone.join(" ")}) and run this again`;
+  const tried = spawnSync("bwrap", ["--ro-bind", "/", "/", "--dev", "/dev", "--unshare-net", "true"], { encoding: "utf8", timeout: 20_000 });
+  return tried.status === 0 ? null : "bubblewrap is on this machine and could not start. On Ubuntu a rule of AppArmor can stop it: Claude Code's page \"sandbox-troubleshooting\" has the way out";
+}
+/** The folder of the signed log a config names, from the root, or null. */
+const stateIn = (config: Record<string, unknown>): string | null => (typeof config.state === "string" ? fromHome(config.state) : null);
 /** What is read of the project, for the verdict. */
 function found(): Found {
   const files = settingsFiles().filter((f) => isObject(f.value)), at = new Date();
   const ours = (top: string) => Object.values(readSettingsNote(json(join(top, SETTINGS_NOTE)))).flatMap((n) => n.deny);
-  const check: SetUpCheck = checkSetUp(files, project, { rules: (path) => json(path), map: loadMap, lister, ours, real, there: existsSync }, at);
+  const check: SetUpCheck = checkSetUp(files, project, { rules: (path) => json(path), map: loadMap, lister, ours, real, there: existsSync, wall: (m, top, rulesAt, config) => systemGap() ?? wallGap(m, at, { top, configAt: rulesAt, state: stateIn(config), ...(process.env.CLAUDE_CONFIG_DIR ? { configDir: process.env.CLAUDE_CONFIG_DIR } : {}) }) }, at);
   const map = mapWhy();
   // The second wall, counted from this project's own map whether or not a hook names it yet.
   let deny: Found["deny"] = null;
@@ -913,6 +933,14 @@ if (configWas !== null && configWas !== "absent") {
   say(`Hook's config: ${shown(configAt)} is there and does not load. It was left untouched, and nothing was written.`);
   notReady(`the hook's config does not load (${configWas}). Mend it, or move it away to have a new one written. Then run: ${commands(before).setup}`);
 }
+// The third wall: asked now, or by a config that is there. Whether it can hold here is said before anything is written.
+if (programsAsked) {
+  if (codex || gemini || qwen || opencode) notReady(`--programs switches on Claude Code's own sandbox. ${thisTool} has one wall here, and this command does not touch its sandbox. Nothing was written.`, 2);
+  const m = mapWas === "absent" ? wanted : withClosed(json(mapAt) as ProjectMap, closes, new Date()).map;
+  if (mapStop(m, "", "change", new Date()) !== null) notReady("--programs goes with a map that leaves the rest of the project open to change (--secrets, or --start open --close <folder>). This map closes the rest, and tests and builds need files of it, so a test run is let through by its exact line: --run \"npm test\". Nothing was written.", 2);
+  const gap = systemGap();
+  if (gap !== null) notReady(`${gap}. Nothing was written.`);
+}
 const settingsName = flags.has("--shared") ? "settings.json" : "settings.local.json";
 const settingsAt = join(project, ".claude", settingsName);
 if (codex && existsSync(hooksAt) && !isObject(json(hooksAt))) notReady(`${shown(hooksAt)} is not a JSON object, so the hook cannot be added to it. It was left untouched, and nothing was written. Mend the file, then run: ${commands(before).setup}`);
@@ -1001,16 +1029,18 @@ more(`  Fingerprint of the map: ${mapFingerprint(map)}`);
 
 // 2. The hook's config.
 if (configWas === "absent") {
-  writeFileSync(configAt, JSON.stringify(newConfig(shown(state!), level, runs), null, 2) + "\n", { flag: "wx" });
+  writeFileSync(configAt, JSON.stringify(newConfig(shown(state!), level, runs, programsAsked), null, 2) + "\n", { flag: "wx" });
   record.config = printOf(configAt);
   more(`Hook's config: written, ${shown(configAt)}`);
 } else {
-  const w = withCommands(json(configAt) as Record<string, unknown>, runs);
-  if (w.added.length) {
+  const w = withCommands(json(configAt) as Record<string, unknown>, runs), p = programsAsked ? withPrograms(w.config) : { config: w.config, asked: false };
+  w.config = p.config;
+  if (w.added.length || p.asked) {
     const ours = record.config !== null && record.config === printOf(configAt);
     writeFileSync(configAt, JSON.stringify(w.config, null, 2) + "\n");
     if (ours) record.config = printOf(configAt);
   }
+  if (p.asked) more(`Hook's config: ${shown(configAt)} was already there. Added to it: the third wall ("programs").`);
   more(w.added.length ? `Hook's config: ${shown(configAt)} was already there. Added to its list of commands: ${w.added.map((r) => `"${r}"`).join(", ")}.` : `Hook's config: KEPT. ${shown(configAt)} was already there, and it loads.`);
   if (valued["--state"] !== undefined && state !== resolve(valued["--state"])) heed('NOT USED: --state. The config that is there says where the signed log goes ("state"), and it was kept.');
 }
@@ -1020,8 +1050,11 @@ if (stillBad !== null) notReady(`the hook's config does not load (${stillBad}). 
 const setting = readMapSetting((json(configAt) as Record<string, unknown>).map);
 const configLevel: Level = "problem" in setting ? "strict" : setting.level;
 const inEffect: Level = configLevel === "everyday" && everydayHolds(map, now) ? "everyday" : "strict";
+/** The third wall, when the config that counts asks for it: which of its two shapes. */
+const third: "secrets" | "folder" | null = codex || gemini || qwen || opencode || "problem" in setting || !setting.programs ? null : closesFolder(map, now) ? "folder" : "secrets";
 more(`  ${LEVEL_WORDS[inEffect]}`);
 if (configLevel === "everyday" && inEffect === "strict") more(`  ${EVERYDAY_NOT_NOW}`);
+if (third !== null) more(`  ${PROGRAMS_ON[third]}`);
 if (configWas !== "absent" && levelAsked !== undefined && levelAsked !== configLevel) heed(`NOT USED: --level. The config that is there says "${configLevel}", and it was kept. To change it, write "level" in its "map" by hand, or move the config away and run this again.`);
 else if (configWas !== "absent" && levelAsked === undefined && secretsOnly && configLevel === "strict") more('  The config that is there reads shell commands at the strict level, and it was kept. For the everyday level, write "map": { "file": "gatecheck-map.json", "level": "everyday" } in it, or move it away and run this again.');
 if (state !== null) {
@@ -1176,6 +1209,7 @@ if (qwen) {
   writeWalls();
   more(`Both walls: written together into ${shown(settingsAt)}`);
   more("  The hook on tool calls and on prompts, the setting that goes with it, and the rules in \"permissions.deny\".");
+  if (third !== null) more('  And the third wall beside them, in "sandbox": Claude Code\'s own sandbox for shell commands.');
   if (record.settings[settingsName].held_before) more("  This file held the hook before the set-up first ran: it now loads this project's config, and --undo will leave the file as it is.");
 }
 
@@ -1212,9 +1246,10 @@ if (!all) {
   say(`What ${thisTool} may do here:`);
   for (const l of shortAnswers(map, now)) say(`  ${l}`);
   if (closedEverywhere(map)) say(thisTool === "Claude Code" ? "  No folder is open, so every prompt in this folder is stopped too." : `  No folder is open. A prompt still goes to the model with ${thisTool}; the hook refuses what the model then asks for.`);
-  say(`Shell commands: ${inEffect === "everyday" ? "every program runs, but a command that names a secret file, or reads a whole folder that holds one, is refused. What a program does once it runs is not watched." : "only ones that read, on files that are open. A test run, a build, a script and git commit are refused until you list the exact line."}`);
+  if (third !== null) say(PROGRAMS_ON[third]);
+  else say(`Shell commands: ${inEffect === "everyday" ? "every program runs, but a command that names a secret file, or reads a whole folder that holds one, is refused. What a program does once it runs is not watched." : "only ones that read, on files that are open. A test run, a build, a script and git commit are refused until you list the exact line."}`);
   const listed = "problem" in setting ? [] : setting.commands;
-  if (inEffect === "strict") say(listed.length ? `  Listed, and they run whatever they do inside: ${listed.map((c) => `\`${c}\``).join(", ")}` : `  To list one: ${command(self, [typed(project), ...others, "--run", '"npm test"'])}`);
+  if (inEffect === "strict" && third === null) say(listed.length ? `  Listed, and they run whatever they do inside: ${listed.map((c) => `\`${c}\``).join(", ")}` : `  To list one: ${command(self, [typed(project), ...others, "--run", '"npm test"'])}`);
   say(`Written in the project: ${MAP_FILE} (the answers), ${CONFIG_FILE}, .gatecheck/, ${settingsFile} (${codex || gemini || qwen || opencode ? "the hook" : "the hook, and rules of Claude Code's own"})${secretsOnly ? "" : `, ${outKey}/`}.`);
   if (isRepository(project) || gitTop() !== null) say(`  In git: ${MAP_FILE} may be committed. ${outOfGit ? `The others name folders of this machine: the set-up keeps them out, in .git/info/exclude${flags.has("--shared") ? `, all but ${settingsFile}` : ""}.` : "Keep the others out: they name folders of this machine."}`);
   if (state !== null) say(`Signed log: ${shown(state)}, outside the project.`);
@@ -1224,6 +1259,7 @@ if (!all) {
     "It is not a sandbox. Whoever edits the settings can remove it.",
     thisTool === "Claude Code" ? "The names of changed files, closed ones too, can reach the model when a session starts. What is in them does not go that way." : `With ${thisTool} there is one wall, not two, and more gets through.`,
     secretsOnly ? "A secret file under a name that is not on the list is not closed." : "It cannot prove that no other AI was used.",
+    ...(third !== null ? [PROGRAMS_DOES_NOT[0], third === "folder" ? PROGRAMS_FOLDER_DOES_NOT[0] : PROGRAMS_SECRETS_DOES_NOT[0]] : []),
     "Nobody outside the makers has used it.",
   ]) say(`  ${l}`);
   say(`  Every limit, and all that was done: the same command with --all`);
@@ -1236,7 +1272,8 @@ more("What this does not do:");
 const aboutAClient = (l: string) => l.startsWith("It asks nobody.") || l.startsWith("It makes no page for the client") || (MESSAGE_LIMITS as readonly string[]).includes(l);
 const toolDoesNot = opencode ? OPENCODE_SETUP_DOES_NOT : qwen ? QWEN_SETUP_DOES_NOT : gemini ? GEMINI_SETUP_DOES_NOT : codex ? CODEX_SETUP_DOES_NOT : null;
 const doesNot = secretsOnly ? [...SECRETS_LIMITS, ...LEVEL_DOES_NOT[inEffect], ...(toolDoesNot ? toolDoesNot.filter((l) => !aboutAClient(l)) : SECRETS_SETUP_DOES_NOT)] : [...(toolDoesNot ?? SETUP_DOES_NOT), ...(inEffect === "everyday" ? EVERYDAY_DOES_NOT : [])];
-for (const l of [...doesNot, ...(markersOn ? TRIPWIRE_DOES_NOT : [])]) more(`  ${l}`);
+const thirdDoesNot = third === null ? [] : [PROGRAMS_ON[third], ...(third === "folder" ? PROGRAMS_FOLDER_DOES_NOT : PROGRAMS_SECRETS_DOES_NOT), ...PROGRAMS_DOES_NOT];
+for (const l of [...doesNot, ...thirdDoesNot, ...(markersOn ? TRIPWIRE_DOES_NOT : [])]) more(`  ${l}`);
 if (qwen) {
   more("What a map does not stop is listed in docs/what-does-not-work-yet.md; what got through the hook in Qwen Code is in docs/codex-cursor-gemini.md, \"One step for Qwen Code\".");
   say("Nothing was sent. What only a person can do, in Qwen Code:");
