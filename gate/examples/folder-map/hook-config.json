@@ -1,0 +1,6 @@
+{
+  "_about": "A ready hook config for a project with a map of folders (examples/folder-map/README.md). \"map\" names the map file: a path that does not start at the root is taken from this file's folder, and the file must be named gatecheck-map.json and stand at the top of the project. The hook reads the map again before every call. A call must pass the map AND the rules in \"tools\": the map is an added wall, it replaces none. \"tools\" is empty here; put your own rules in it (examples/replay/claude-code-config.json has a set). Add \"state\": \"/path/outside/the/project/gate-state\" for the signed log. To let through a command the hook cannot read, write \"map\" as { \"file\": \"gatecheck-map.json\", \"commands\": [\"npm test\"] }: the command is then let through as written, and a program it starts can read and change any folder. Shell commands are read at the strict level unless \"map\" holds \"level\": \"everyday\", which lets every program run and holds only while the map closes nothing but the secret files (README.md has both levels and the price of the everyday one).",
+  "policy": { "mode": "auto", "perActionLimitCents": 0, "dailyLimitCents": 0, "destructive": "review" },
+  "tools": [],
+  "map": "gatecheck-map.json"
+}

@@ -1,0 +1,158 @@
+{
+  "report": {
+    "v": "client-report-1",
+    "made_at": 1797178754,
+    "show": "calls",
+    "source": "hook",
+    "period": {
+      "from": "2026-12-13T16:19:13.183Z",
+      "to": "2026-12-13T16:19:13.844Z"
+    },
+    "counts": {
+      "calls": 5,
+      "marked": 2,
+      "allowed": 0,
+      "asked": 0,
+      "refused": 2,
+      "refused_switched_off": 0,
+      "refused_no_ask": 0,
+      "by_agent": [
+        {
+          "agent": "claude-code",
+          "calls": 5,
+          "marked": 2,
+          "allowed": 0,
+          "asked": 0,
+          "refused": 2
+        }
+      ],
+      "by_tool": [
+        {
+          "tool": "Bash",
+          "calls": 3
+        },
+        {
+          "tool": "Edit",
+          "calls": 1
+        },
+        {
+          "tool": "Read",
+          "calls": 1
+        }
+      ],
+      "by_kind": [
+        {
+          "kind": "Bash (runs a shell command that is not known to only read)",
+          "allowed": 0,
+          "asked": 0,
+          "refused": 1
+        },
+        {
+          "kind": "Edit (edits a file)",
+          "allowed": 0,
+          "asked": 0,
+          "refused": 1
+        }
+      ],
+      "unreadable_lines": 0,
+      "test_clock_lines": 0
+    },
+    "calls": [
+      {
+        "at": "2026-12-13T16:19:13.505Z",
+        "tool": "Bash (runs a shell command that is not known to only read)",
+        "decision": "refused"
+      },
+      {
+        "at": "2026-12-13T16:19:13.678Z",
+        "tool": "Edit (edits a file)",
+        "decision": "refused"
+      }
+    ],
+    "chain": {
+      "records": 0,
+      "head": "",
+      "statement": ""
+    },
+    "lines": {
+      "calls": {
+        "lines": 5,
+        "signed": 5,
+        "verified": 5,
+        "unsigned": 0,
+        "unsigned_after_signed": 0,
+        "break": null,
+        "head": {
+          "seq": 4,
+          "hash": "pJkdjEaCRGKH7r2YTxNguDQiBKVjBPN776vQycpEkU8"
+        }
+      },
+      "decisions": {
+        "lines": 2,
+        "signed": 2,
+        "verified": 2,
+        "unsigned": 0,
+        "unsigned_after_signed": 0,
+        "break": null,
+        "head": {
+          "seq": 1,
+          "hash": "nbZG6oxAtOafagkSDpQfqDJ101shFAS9JsnuEwPURDg"
+        }
+      }
+    },
+    "unseen": {
+      "checked": false
+    },
+    "witness": {
+      "key": null,
+      "heads": 0,
+      "last_witnessed_at": null,
+      "not_covered": 7,
+      "logs": {
+        "calls": {
+          "heads": 0,
+          "last": null,
+          "lines_after": 5
+        },
+        "decisions": {
+          "heads": 0,
+          "last": null,
+          "lines_after": 2
+        }
+      },
+      "breaks": [],
+      "not_counted": 0,
+      "receipts": []
+    },
+    "registrar_heads": {
+      "log": "decisions",
+      "directory": null,
+      "heads": 0,
+      "last": null,
+      "lines_after": 2,
+      "breaks": [],
+      "not_counted": 0,
+      "receipts": []
+    },
+    "key": {
+      "alg": "Ed25519",
+      "public": "Z_bmWn5mi7ua0BeGkslkfwvsXzOxZMmC5UzSXQe76Ts"
+    },
+    "notice": {
+      "proves": [
+        "This record was not changed after it was signed.",
+        "It was signed with the key whose fingerprint is shown."
+      ],
+      "does_not_prove": [
+        "That nothing was left out before it was signed. The developer's own machine wrote the record and signed it.",
+        "Who holds the key. Compare the fingerprint with one the developer gave you another way.",
+        "That the lines were not rewritten before this record was made. The lines counted as signed were signed as they were written, with a key kept on the developer's machine: anyone who holds that key can rewrite every line from the first and sign them again. A line counted as unsigned can be changed by anyone who can write the file.",
+        "That the last lines were not deleted. Lines taken off the end leave a shorter chain that still checks. Only someone who was given the last line's number and digest earlier can see it, by comparing. Nothing is logged outside the developer's machine."
+      ]
+    }
+  },
+  "signature": {
+    "alg": "EdDSA",
+    "sig": "v8LbIqLODGOdJDqUOA7BEtrLkdCfWcfPALXLydJRwjHgkFNU6AhFkltN3VZGDpiGKIu7GT0rVtLYMRURJ9HUBg"
+  }
+}

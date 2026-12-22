@@ -1,0 +1,38 @@
+name: I would buy it
+description: The page and the signed record are not on sale. Tell us if you would want them, before we go on with them.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is not an order. We take no money today, and saying yes here binds nobody.
+        An issue is public. Leave out the names of clients and companies.
+  - type: dropdown
+    id: side
+    attributes:
+      label: Which side are you on?
+      options:
+        - It is our code, and others work in it
+        - We work in someone else's code
+        - Both, it is our code and our own developers
+        - Neither
+    validations:
+      required: true
+  - type: textarea
+    id: when
+    attributes:
+      label: When did you last need this, and what did you do instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: price
+    attributes:
+      label: Would you pay $49 for one project?
+      options:
+        - Yes
+        - Yes, but not that price
+        - No, but I would use it at no cost
+        - No
+  - type: textarea
+    id: first
+    attributes:
+      label: What would have to be true before you paid?

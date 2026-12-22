@@ -1,0 +1,289 @@
+{
+  "_source": "@qwen-code/qwen-code 0.30.3, bundled/qc-helper/docs/features/hooks.md",
+  "_also_read": [
+    "bundled/qc-helper/docs/configuration/settings.md",
+    "bundled/qc-helper/docs/configuration/trusted-folders.md"
+  ],
+  "_read": "2026-12-15",
+  "_about": "Hook inputs for the Qwen Code adapter (src/agents.ts), built by hand from the hook documentation that the npm package carries: its common fields, the PreToolUse fields, and its exit codes and output fields. The tool names and their arguments are those Qwen Code 0.30.3 offered a stand-in for the model in the sessions of scripts/live-qwen.sh (what it handed the hook there is test/fixtures/agents/qwen-live.json). The calls below were not captured: the repository, the commands and every id are invented.",
+  "_unclear": [
+    "\"ask\". The page says that in contexts that cannot prompt for confirmation, headless (`--prompt`) runs and background subagents, \"ask\" falls back to \"deny\", and that in ACP sessions it is treated as \"deny\". The question in a session a person types into was not run. So the adapter never asks: a call the policy sends to a person is refused.",
+    "No opinion. The page gives exit code 0 with a JSON object on stdout as what controls behaviour, and says other stdout is kept as a system message on this event. It does not say what empty output does. The adapter prints nothing for no opinion; in the sessions run, a call the hook passed went on.",
+    "A hook that fails. The page says that by default, Qwen Code continues when a command hook fails, and that with \"onFailure\": \"block\" a PreToolUse failure denies the call. The adapter refuses with exit code 2 when it cannot do its work, which the page calls a blocking error; a hook that cannot start at all lets the call run unless the entry says \"onFailure\": \"block\".",
+    "Tool names. The page names run_shell_command, write_file, edit, read_file, glob and grep_search in its examples and says a tool hook receives the runtime tool id in tool_name. A tool Qwen Code keeps back is called through tool_call with its name and arguments; in the sessions run, such a call reached the hook under the name of the tool it called (zoom_image), not as tool_call. The adapter reads both.",
+    "Paths. Whether a file_path reaches a hook from the root or from the project's folder is not said; in the sessions run it was as the model gave it. The adapter takes a path that is not from the root as from cwd, and a shell call's folder from its `directory` member."
+  ],
+  "documented": {
+    "common_fields": [
+      "session_id",
+      "transcript_path",
+      "cwd",
+      "hook_event_name",
+      "timestamp",
+      "permission_mode",
+      "agent_id",
+      "prompt_id",
+      "source_type",
+      "source_id"
+    ],
+    "pre_tool_use_fields": [
+      "permission_mode",
+      "tool_name",
+      "tool_input",
+      "tool_use_id",
+      "tool_call_id"
+    ],
+    "exit_codes": "0: Success. A JSON object in stdout controls behavior. 2: Blocking error. Ignores stdout, passes stderr as error feedback to the model. Other: By default, execution continues and stderr is shown only in debug mode.",
+    "deny": {
+      "hookSpecificOutput": {
+        "hookEventName": "PreToolUse",
+        "permissionDecision": "deny",
+        "permissionDecisionReason": "Security policy blocks database writes"
+      }
+    },
+    "tool_arguments": {
+      "run_shell_command": [
+        "command",
+        "risk",
+        "is_background",
+        "timeout",
+        "description",
+        "directory"
+      ],
+      "write_file": [
+        "file_path",
+        "content",
+        "record_as_artifact"
+      ],
+      "edit": [
+        "file_path",
+        "old_string",
+        "new_string",
+        "replace_all",
+        "record_as_artifact"
+      ],
+      "read_file": [
+        "file_path",
+        "offset",
+        "limit",
+        "pages"
+      ],
+      "glob": [
+        "pattern",
+        "path"
+      ],
+      "grep_search": [
+        "pattern",
+        "glob",
+        "path",
+        "limit"
+      ],
+      "tool_call": [
+        "name",
+        "arguments"
+      ]
+    }
+  },
+  "base": {
+    "session_id": "qwen-session-0001",
+    "transcript_path": "/work/.qwen/projects/harbour-bookings/chats/session-0001.jsonl",
+    "cwd": "/work/harbour-bookings",
+    "hook_event_name": "PreToolUse",
+    "timestamp": "2026-12-15T09:30:00.000Z",
+    "permission_mode": "default",
+    "prompt_id": "qwen-session-0001########1",
+    "tool_use_id": "toolu_0001",
+    "tool_call_id": "call_0001"
+  },
+  "marked": [
+    {
+      "kind": "deletes files",
+      "input": {
+        "tool_name": "run_shell_command",
+        "tool_input": {
+          "command": "rm -rf dist coverage"
+        }
+      }
+    },
+    {
+      "kind": "pushes to a remote",
+      "input": {
+        "tool_name": "run_shell_command",
+        "tool_input": {
+          "command": "git push origin fix/late-fee-rounding"
+        }
+      }
+    },
+    {
+      "kind": "rewrites or discards git history",
+      "input": {
+        "tool_name": "run_shell_command",
+        "tool_input": {
+          "command": "git push --force origin fix/late-fee-rounding"
+        }
+      }
+    },
+    {
+      "kind": "stops a process",
+      "input": {
+        "tool_name": "run_shell_command",
+        "tool_input": {
+          "command": "kill 4242"
+        }
+      }
+    },
+    {
+      "kind": "runs as administrator",
+      "input": {
+        "tool_name": "run_shell_command",
+        "tool_input": {
+          "command": "sudo systemctl restart nginx"
+        }
+      }
+    },
+    {
+      "kind": "fetches from the network",
+      "input": {
+        "tool_name": "run_shell_command",
+        "tool_input": {
+          "command": "curl -sS https://status.harbour-bookings.test/api/health"
+        }
+      }
+    },
+    {
+      "kind": "installs packages",
+      "input": {
+        "tool_name": "run_shell_command",
+        "tool_input": {
+          "command": "npm install --save-dev fast-check"
+        }
+      }
+    },
+    {
+      "kind": "changes permissions or owners",
+      "input": {
+        "tool_name": "run_shell_command",
+        "tool_input": {
+          "command": "chmod +x scripts/release.sh"
+        }
+      }
+    },
+    {
+      "kind": "edits a system, settings or credential file",
+      "input": {
+        "tool_name": "edit",
+        "tool_input": {
+          "file_path": "/work/harbour-bookings/.env.local",
+          "old_string": "LATE_FEE_ROUNDING=down",
+          "new_string": "LATE_FEE_ROUNDING=half-up"
+        }
+      }
+    }
+  ],
+  "unmarked": [
+    {
+      "input": {
+        "tool_name": "run_shell_command",
+        "tool_input": {
+          "command": "git status --short",
+          "directory": "/work/harbour-bookings"
+        }
+      }
+    },
+    {
+      "input": {
+        "tool_name": "read_file",
+        "tool_input": {
+          "file_path": "/work/harbour-bookings/README.md"
+        }
+      }
+    },
+    {
+      "input": {
+        "tool_name": "edit",
+        "tool_input": {
+          "file_path": "/work/harbour-bookings/src/billing/late-fee.ts",
+          "old_string": "Math.floor",
+          "new_string": "Math.round"
+        }
+      }
+    },
+    {
+      "input": {
+        "tool_name": "tool_call",
+        "tool_input": {
+          "name": "zoom_image",
+          "arguments": {
+            "file_path": "/work/harbour-bookings/docs/late-fee-chart.png",
+            "x1": 0,
+            "y1": 0,
+            "x2": 0.5,
+            "y2": 0.5
+          }
+        }
+      }
+    }
+  ],
+  "unreadable": [
+    {
+      "why": "no tool name",
+      "input": {
+        "tool_input": {
+          "command": "ls"
+        }
+      }
+    },
+    {
+      "why": "an event the adapter does not read",
+      "input": {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "run_shell_command",
+        "tool_input": {
+          "command": "ls"
+        }
+      }
+    },
+    {
+      "why": "a shell call whose command is not text",
+      "input": {
+        "tool_name": "run_shell_command",
+        "tool_input": {}
+      }
+    },
+    {
+      "why": "a write_file call with no file path",
+      "input": {
+        "tool_name": "write_file",
+        "tool_input": {
+          "content": "LATE_FEE_ROUNDING=half-up"
+        }
+      }
+    },
+    {
+      "why": "a tool_call without the name of the tool it calls",
+      "input": {
+        "tool_name": "tool_call",
+        "tool_input": {
+          "arguments": {
+            "file_path": "/work/harbour-bookings/README.md"
+          }
+        }
+      }
+    },
+    {
+      "why": "a tool_call inside a tool_call",
+      "input": {
+        "tool_name": "tool_call",
+        "tool_input": {
+          "name": "tool_call",
+          "arguments": {
+            "name": "read_file",
+            "arguments": {
+              "file_path": "/work/harbour-bookings/README.md"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "_what": "A sample of a developer's own rules, for gate/scripts/try-it.ts --yours: Read and Edit deny rules for one folder, and nothing else. It is not our set-up and not anyone's real settings. The command carries \"permissions\" and \"hooks\" of a settings file and leaves the other members out, these two among them.",
+  "_source": "https://code.claude.com/docs/en/permissions.md, read on 15 December 2026. Its sentence: \"To block Claude's file tools from reading a file or directory, add a `Read` deny rule for its path, such as `Read(./.env)` or `Read(./secrets/**)`\". And: \"NotebookEdit isn't covered, so add an `Edit` deny rule for paths no tool may change.\"",
+  "permissions": {
+    "deny": [
+      "Read(./secrets/**)",
+      "Edit(./secrets/**)"
+    ]
+  }
+}

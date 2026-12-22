@@ -1,0 +1,7 @@
+{
+  "_about": "The developers' keys the client accepts. Put each developer's fingerprint in place of the made-up one below: 43 characters, printed by the statement command of the developer's Gatecheck tool (--fingerprint). Compare it with the developer by some other way than the change itself.",
+  "gatecheck_keys": 1,
+  "keys": [
+    { "fingerprint": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "who": "the agency's developers", "added": "2026-12-15" }
+  ]
+}

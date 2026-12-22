@@ -1,0 +1,18 @@
+{
+  "_what": "A sample of a developer's own rules, for gate/scripts/try-it.ts --yours: one hook on PreToolUse for Bash, whose script refuses a command that holds the folder's name. It is not our set-up and not anyone's real settings. The command carries \"permissions\" and \"hooks\" of a settings file and leaves the other members out, these two among them.",
+  "_source": "https://code.claude.com/docs/en/hooks.md, read on 15 December 2026: the example under \"How a hook resolves\" (\"consider this `PreToolUse` hook that blocks `rm -rf` commands\"), with its script block-rm.sh. Here the script looks for the folder's name in place of `rm -rf`, and the handler has no \"if\" condition.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/block-secrets.sh",
+            "args": []
+          }
+        ]
+      }
+    ]
+  }
+}

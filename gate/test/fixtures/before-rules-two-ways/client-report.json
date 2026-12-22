@@ -1,0 +1,160 @@
+{
+  "report": {
+    "v": "client-report-1",
+    "made_at": 1797178754,
+    "show": "calls",
+    "source": "hook",
+    "period": {
+      "from": "2026-12-13T16:19:13.183Z",
+      "to": "2026-12-13T16:19:13.844Z"
+    },
+    "counts": {
+      "calls": 5,
+      "marked": 2,
+      "allowed": 0,
+      "asked": 0,
+      "refused": 2,
+      "refused_switched_off": 0,
+      "refused_no_ask": 0,
+      "by_agent": [
+        {
+          "agent": "claude-code",
+          "calls": 5,
+          "marked": 2,
+          "allowed": 0,
+          "asked": 0,
+          "refused": 2
+        }
+      ],
+      "by_tool": [
+        {
+          "tool": "Bash",
+          "calls": 3
+        },
+        {
+          "tool": "Edit",
+          "calls": 1
+        },
+        {
+          "tool": "Read",
+          "calls": 1
+        }
+      ],
+      "by_kind": [
+        {
+          "kind": "Bash (runs a shell command that is not known to only read)",
+          "allowed": 0,
+          "asked": 0,
+          "refused": 1
+        },
+        {
+          "kind": "Edit (edits a file)",
+          "allowed": 0,
+          "asked": 0,
+          "refused": 1
+        }
+      ],
+      "unreadable_lines": 0,
+      "test_clock_lines": 0
+    },
+    "calls": [
+      {
+        "at": "2026-12-13T16:19:13.505Z",
+        "tool": "Bash (runs a shell command that is not known to only read)",
+        "decision": "refused"
+      },
+      {
+        "at": "2026-12-13T16:19:13.678Z",
+        "tool": "Edit (edits a file)",
+        "decision": "refused"
+      }
+    ],
+    "chain": {
+      "records": 0,
+      "head": "",
+      "statement": ""
+    },
+    "lines": {
+      "calls": {
+        "lines": 5,
+        "signed": 5,
+        "verified": 5,
+        "unsigned": 0,
+        "unsigned_after_signed": 0,
+        "break": null,
+        "head": {
+          "seq": 4,
+          "hash": "2neH-G5hkhL5dPBNvNTDfDLShz3LKSzb8kNlaKhrm4g"
+        }
+      },
+      "decisions": {
+        "lines": 2,
+        "signed": 2,
+        "verified": 2,
+        "unsigned": 0,
+        "unsigned_after_signed": 0,
+        "break": null,
+        "head": {
+          "seq": 1,
+          "hash": "-M5AFAOUfqR19y7cPI-VEXGf-9pk2T_UPaJ2vr0Ri-0"
+        }
+      }
+    },
+    "unseen": {
+      "checked": false
+    },
+    "witness": {
+      "key": null,
+      "heads": 0,
+      "last_witnessed_at": null,
+      "not_covered": 7,
+      "logs": {
+        "calls": {
+          "heads": 0,
+          "last": null,
+          "lines_after": 5
+        },
+        "decisions": {
+          "heads": 0,
+          "last": null,
+          "lines_after": 2
+        }
+      },
+      "breaks": [],
+      "not_counted": 0,
+      "receipts": []
+    },
+    "registrar_heads": {
+      "log": "decisions",
+      "directory": null,
+      "heads": 0,
+      "last": null,
+      "lines_after": 2,
+      "breaks": [],
+      "not_counted": 0,
+      "receipts": []
+    },
+    "key": {
+      "alg": "ainra-hybrid-v1",
+      "ed25519": "IXZ49lTb8ZAN4LjwAzK7hHkq2oVwFbkS1MBQtES_pCY",
+      "mldsa65": "XDJqrmdzlAylCekFz1TNIO3AUTLC6JGJW7d8h0_i44GGKiJ_6RrhWGBpDSXnyhPdUp22Ww33Lh1fG1aSjpfXZ3NxrzBLYhj_T2aBG2DZnHmPue-a-3gBjjyAQ53l-xh2BWCRouC6vsusYhBpxAWgKJwK2zu1C9lXKU35dZok7Uzka4pYMCsgijbaB-Pvo9mlAICRDs1DU8hf-YAAec6Ln3Xr9vjEJ6_dADGiDamXvzXih2kqUowSmyYb_vzuGqv7mhT9wK4d6h1-q6QKEdoW7uEboenkTDitwknWylaVx-Nz3MqanFVRxp1Paa9w_mLqSLTOaMBZIxQ4IkGUPa0tOJPM6pHVBDanWe7q9_NlzH2QrCD7c0vOdlY3RlQfm_dQ_5zErIALVpb5C1TLBXQC-IkKEHRPYidv-CRenpHLWi6Dq5rjoQvwGzjzbCLCNcJWT2-QqMpIiBPjPnQEebcL1uWxniqKyOrysUQHLXJxHKxNh2nQmvzMHpbExItQSMqZ8PJ0q1k-awbWmVti7QEM9nBT8HlFfPKB9xP49PAnXYwmmRh-9uWr39XLg8O3CnzsaZLevjKPceizNz1S3tKxwQSlwexI8LyIeKs5HTUW4TwPkOJIxWpZ5sX-WC6OudhayzdfZN5PwTjfp4AUjvBbp1yQ-WnjBYoO-R6GIDI3CA-502V99glJ_qHYDetH_BQqAe9aPhJ-kN_VOwB_gJE8BIbI54J9JMBNHtXAorrp2kR9YUVR934rXtFI9SsaGeC6mPPAxlLKOCsTdtas0zvCVqM7PgCZ63-IDzm63dfY79BLpJRt3GsASPQfdNiPhlcKIbrPrhpV3ixA3D9TRuKiW18SQpUsJr5iHQk6QFp0hrG44QTHQ2-7qlLfR-QMW9wOq9cdoEOCmTWLYZJ2mlDHkU3qdjCIxCaeIX8kGDQUbUTSX1ndouIjnYRQBnoIp1YWYSrQ33uBoLLFPhR4JAtH_SSCcGDWrNAIWAahNA7V8MRPTnSlqCBb5R-GHpHV3k7TN1rl1zmVDLCMJ04j-XXtCh0muxLaSu-Yv3SUgQM1ixDtII2gPMEaHKsoe3qOo4jDGi-Jn7GLQYxjglBCbDEnPqWeAnj1swdmvjdIKk784QGcvNIhpHc93X8wttl7fBC_UXUfQ844m64xCDFktRTR63V1gW-gFhH0GDZgpwZhljJw3DrHwMG-EHK6wJOxJXwDPGxehZC-HUek7SaZReYkE7zFhafJkw-RdoqyGaf6pnobzK-9ltatPYdK8waMWFbCxhayadC40RrRNT4KiwDT61pVbDkCJ4CQuq4uglfQUz6RU_xBdLiaU27HZm7odTby9kBcFi82v3JM4G4lIzmuhxjE9OBekXhIzGkCU92TIHkijWv1av5vYvfmcuMnQ_1qiQXfJO0wkEXqNJDPmxTnz7KNFzkgtvnYB-jGCPThlXrEbJWY-gknqvPSB9ICnd-xcfePPnHEtYQNl2OUHZKhNbGjh0Bwl8RNQ4Lai4z0c1JySArIA3nEu9CBkrI4Eaz91rPnUo4pzJspBxbmCJ9yqLksaA5BNaWHYypITiW29HYVVcQD1hoAcHwtuiZctml_myykWrTMVhDIORVAjhVcWv2ctYeAmmv7MITo-EiTKvvcENr9rmeWFKCaS3ElC72m8yMioXXIjM8dH-MkKLkC7TLmrFk4zSE79XieK64sEHZ6COsOKC1DIZzR_g6j44pSamV1eyhFfGRa4r_25P4xlRMSdOL7rHXZw1DJLDNMxnNWSUNGB0riJcN9EIdbklAG-ZXviIsG7itEwWyDcHDz0p7OdRlJJFZGwstfuAMZtZl0LYRzoJcFKgY3UWCQLZ1hr-0mvELBef61EfhhPoP_g82UpOaKzEgzUizbjYZtMwAPY7UUteaeZIL1ad_XEUGGkGpXZSi8a05L5rSNwySNhokvj7hTAi3PXAsV0sW-WCvTPNXuBi95Aty-w_8psa5l28_wKLuAUV8UN9lJoe-aRLAYS7ry5zz1TH1UQphbrOafTzKkfgA5FstvPLA9or1Jv9zB9I6BaawoxaELzumD2idgQcK3sDNyL9b7CxBm6_zyq4o1Y_eZwUEZfp77BNbFPJ82ZORflt3vWe48-FN1NPK-4SZ355ge8ZgDI3P-bUaYtfDtH8UroqKJOclJ8hcLZI8cIuyBYyB_p3ZKZacqQCru9InRLzu044v2tC9WPqlxtHO-P5Oo5FGuBUi2Kh0Kd1xHx75AN8ZPmyhNh5dF9c9LkpsGuhqWrW-RvdYhXHhz191UlYyJnF9fBF39NksjtOBzV-bsTpYJuWYxwHfoa5N7zh33hI0I9kwASXHVBWSAD1mDJRvjowAI_-Dgmcvn3XQybkveZRCjslx4fMEGqJMgjwJNnMwkjqLDDhzL8ZgLptCO2MI1vh_Hl_aDr5fTcKiN2dbuup2NWlIfxlZDwiLQTicoyxmenSIsR5RV32rq1BUKyJ3s_ttoKBz02bJE7zvXM-lVIN_lWkfy98_D2VSH-YHyjlgw-MBxvmC5TMUu46Co9JGXTEtIw3s7cbIe3rQMrNVFeSkkRDhCvyuaM29NPuRPay-b-xaEtv23DNc"
+    },
+    "notice": {
+      "proves": [
+        "This record was not changed after it was signed.",
+        "It was signed with the key whose fingerprint is shown."
+      ],
+      "does_not_prove": [
+        "That nothing was left out before it was signed. The developer's own machine wrote the record and signed it.",
+        "Who holds the key. Compare the fingerprint with one the developer gave you another way.",
+        "That the lines were not rewritten before this record was made. The lines counted as signed were signed as they were written, with a key kept on the developer's machine: anyone who holds that key can rewrite every line from the first and sign them again. A line counted as unsigned can be changed by anyone who can write the file.",
+        "That the last lines were not deleted. Lines taken off the end leave a shorter chain that still checks. Only someone who was given the last line's number and digest earlier can see it, by comparing. Nothing is logged outside the developer's machine."
+      ]
+    }
+  },
+  "signature": {
+    "alg": "ainra-hybrid-v1",
+    "ed25519": "WF65nWGhY1hUnhNt6qTklPjd3-ZFBkpAm-VwT0ygq4XqX6hwrKabSlTeACCoTsQ_IriGBN8LHz_Zm_2G24ctCA",
+    "mldsa65": "-zA3BagQ1QDyPzJzPKnJaXiKiZr2_Bhb5wSRJtHfaQEFdFXDaPZo8dVpgQ50QRqTbu_V9eTiRYD7xWdjMxl6SkyT16W8cXieQTbDHHoewGa1MCi3ekIFFcMqSNln3karRsn7oo1sTZ3z1k-GL8JGbzt2It7xtebYvE1ohWxTztqJXAG8Ulip8yk0ImDhM2c-5dGepLe1ts6sNJ6LLlpOJMPI3yljDpVl0yo1j18wYfV2xvcyUw0116oZoVQQvovCZQcCExO74GnNbTrRRTb1alTVSRjZcaTlvSs64DIRviAcLbxHzzEl4f8t_o0fm8kZPomoQg2MFNb95lNubUYNbTCHXisIFwD6SDAiPP1erQ7yY_ikgYZcNFMMqTCsCSVHIvT59Ft5cdQ4BzKH0ZvHQsrp36JcYD9h52Yo3i3a2lZhOKpBogV_dPQHzbkqxPPanIf7vcq9cVbq-jHyNx77svwLnsvK3gUM_Uycbbiqx4QAQH6e6zy0Ma1F7l8xG5Y127fbNbcW2wdwjVtytu7Dx7tciqIZoZbLRknG63yaokWBE_sYyYuGmvf8nX0Mf6TuO7IJ9zzHzMUu5vfIDfxmacCsHXVPtEr9UpiqyBqMWLNHaJRsYwBhu9Jez-b-ysqXx9QttHQffqOzbbM6rQmrGokhqtVUO-VHWVdSN3jr1uX6LWvm4bjNRWIOK1TWbV5SzvK5-7m1OD1DT6oGOSwyAxpCT_qqhVs3IRzAA5sffQle_dFMYdMUx6HK3D88OHJJsu0DQW_qGIih41m9EuVPUBzv4z29O8Dvo5g0GA5h6J7UCRRox7BVq3_9KT-nV-Oqg5vS-JsB2zOgEpekbGDm1GDb2QNaiXb3lY4tDHvAZjxvk8jzB-Oo6MBUEmGclAKDOmZjmY91UF-gLQrjr4iee2HfyXRkfsie5D3AnddeZuO3p7JZcSob-efwKUZS181tUpOQDUMyiv0fPVrqV1P1igG9ECMmaNncbf7MMVFst2JvDPT18OTV_h7rtBL7f3EmXbephh6Tmna2CINKfwBv-_dkPOoXtiBXdEAKaze2Qelm2-e79LnQ2PH6i_BFFr-YrrLUQZBDwoU-3S1C4EYUJsHE4--O9rFSLxwyF3VwaPr45pENsXFC9PvMOhtdEGxEOOWSnCuWSx6DFzUspmkVoquI_BNC7GGh7jdRhMm08wmR8CsPv-LGNi_FhiepNBHsBnh66t8C3Cr5zKgyGqCUbD0p8tBj7oVYD2uG-StqG7Q9HTJoo6tiJFxuj-YSrkSjEGDAAZUeOxcWwEGDVcAPaF9W_LTXo-BVrU0gAQ2JsjvAwD2_y-wszBT4WnkcCX81YaVMRliHKTRN_y6pfdQ6JZhIlzy03EDBLxCmFLKzVmJ7yaHfk-GWnoYZ1oEoS5bPqEXOc0KmI7nqNzc-3c1cCZupLFo1w95fmjhBDWLTjSL-fQbw7gubh9EqEQAFHTsq8gWe2Eb4QCIRMutNd3tR40I6DXG27VMB_kjxtIEvrHv-SfoGLWCl6u6INeJHK71W7U7xDWe-jrIM7gdlnQqrr-oIjKIwkN9MSH7pTzWYNWEenQIDoHmcFpJJcPD_iDq0clSfC0Mv4wcdnQ7uB40dQmtRXhRnj77wGNKTh_xF3LNSnCkNkySyg3v-8itwizkhCeHaoASMILeBrllKuh1eFgXMJsBiIZDnQEGbSCa1KLDZpXfKxmn-i1HJgHb6gylOQvFBo6zgpGhSsy2-Ng8xmyu-ldX1AelFv8MO0kHvbnkCPUsWBsibptfz_a6U9q5-RF9qaywo0wHtzfZ_OC8MXD8gTJP4NnwLpzHdoQARZfsm1tiqdmFchrV75kfL2XDXEnpCL4vPGFQmfT-J_xgB8x0DayiGJjBkxMfQYs8gi8nOeCjuK7bu9SO7LiBoF-ktsolggopCQvnl6l0cgPbs_AGDbKp5lHdyQ5-0wo-C3cjj4ybujByRRgudb7lwd2cWl0MwjfWu2ONlPD5Vhu1ZDNnhNYwC5EvS6m5Uz632JhkOTJjDHTUUf4vxU-EY9Em0_z060v56qGrgiY7YfaMT1y_f11wTseoS4mUcXiasKgPF13iTBGjIR-2tt8LzDNMvLgRbIl2Yq7NC_ymDg2e-Sw77S2lgb3QeFKHnAQL8LD_DzVo016aqkyRjxGEKYyZeofqHcfxa8RtwSuLHps8DVu1QJQtcTib9Qk5-DUeKaDoNWHhnNsPtaUu9mOZgZXidr7yD9JkE2-TaB8TL7ynEKB-mW4amwJMoUtmxsqZcDCED7b9fUcGFobPsYjDm6oNkxPxQrQSdS6KJaL1UHGyB_9JLJSKu-sXAHsZu3EEqmZt_c0CxUHS3lgEWihm65lftxhMG__pNiQs9-bctGsihkok7rAeWlZj5zZSWqOZzh8tV31MlZXzv7A8TqmYb-RjHVrLSAEE1eLMdRh7BzGp2z_Y7oEGWSEpcMxaNbYELcebRJmyLdqZS5iP3zvxiimCB80UFDlKkxnjE9Oen7Pz-tpWP3hMXVu2iMk6ghwTU1VmW-Q8rNy4ilwoccieRfYaDVL9SjKrWD4DDY9p8kb5t6OfJJKsvO7WahPDCiFcXI1PWTcDTZAwTzvtBY3d4oX-EbYKt58mIx8taW9JvCXcsgf67x3hmFmjC2PD2quNWsRy6F-Fe1-f1U7-l9TyHsO1Vb4X0QUhHH2pYX3_ZZWXiF5OX-J_txwsOyRFFWk9nSZ-ZP53GQajjQZeCrFk5IgKeOHT0XNNhW-OlkeyikH1yQTFw9lqMad7eOQ-gUDGUNfDFvHF3xW9n6s3tSp6NOr9u2h7yn1tiJ0sCoADOQoTGlkzaHIsR2Xi7Bk4EOduhIdQzte0nSrkLVFvpJHKXokB7NXHzUIRD-uPen5zC-9pxdknVUT5mMOomTs2kXXk9ZMclhZD94TAXDYCBIZQ1xsHglinmBOI_gLpUeoaBm1ovlNjL3JsUOYUbO5V079cF-Ft-GbfhPFwwXws_ouSFwEsVLF7G89LgdqhZ86JLJXca3JsAf0cWDmnAgc29GMjsMJkr0_PvSPJg1hHkSjh4vtaIqyQSQSXAOaYB7rSNM3mGg40quDZ1BZtT7ap1BWsLZVRWkCF_sE8OODuMeI-1UmODjz5SLzMaqSfrK9lkNf1AHg3txGkuQl3-EKpfW6CNbn4L621xRnljsffNtOs8SxpHpscd4_NqZc6LF1idqYFPhUoIVVBfxsI2HydZz8V0HS-BpxUj69MiLlJG2WNFNJNGtTzMReAj2dMkNhLwe8fHbmySjcmAbYKigNMTYWdWOPY3Ps_C41T60n2Gg-nsYji46881Zden3tUzjhmhzD5hNebe71obQ4L1Z476iLb7HuRmU6gzdKpqIGNbZH7QLCwl-pn_nO5EacEcF_BCdSxj1tylYrvb_KyRNi3RLfEBt5wn81J3jm7iSJ7_06ZJYaa0wQLz9AZsSDs2dOkUs51JAGLSusnuutvsCcN-99mm8f36HYvKocEf2LnniKGnJJ2mrCdGnUBEWs7FoEk2_DxOp7fiCWZrWkSp3f6jRH4p7Jqt9Kf2_PjwFaoRCTscI6bkEduon_Y3ww8jwNeFDaiqTuCwouZUiVHYLW5e0LbQ56lu5KPxqVbOelE6nfi7EnIoFIBtm0kkwO4sa1f6ooc_hbeTQZfNLynfklKmQLxddGUzGZNaJjER2XkKzak7ABtQf_jhCd3jPj6NiowyV0jJzUXXTOQ_cUgjosHXcAByODFaixhmhyDg2YjepEWMNUQWNFvOHgMcwUZoXeXgOXTttVd0NwEDWne7dfSgcs4uzpSxDYsu4fIIDA-HJGT-QwuXtcNjlxaxF2Z5z6okt9zjdCj5a_WmCGD9PK-6JA6IMTe1v-Alplsx3kTGi9JDagPlNGfkXAtNBjvkqPmRZpFT6HXX7yvU9rDrdUkRA6jNELyqEazYr5LAQBeOHrqTJCwbSLBQUPF0OukN2qahArSIPjY3gvaBDciludYj_xuhkz9MJK_DPQRNDBGOE6A0iF8D-nmeQHF7Sv8Ex4Dc1t6tX70f9hwKXBThBlNnRo1xcu1N54pQVImMT3rMnH4tyAGV_ApgQ5Q6dqWx-XSlYQJOiu1dEQ-7GilzUSviszQiKFU1qljdzrlHzN39tMvHWDrzK1LJVSRrsPCJ1iVPG9COytr4MpYrB-r-wmDAPk5K3Ste_ch_rMX97f4owMTgqjz4hIAWNVUilmByPx2Z1DZ9rnlg0vJkKRCB3Ifgrsg7NR3LdBDyusabPc6iHIdzEubvABweVnPchQBzZq4Ic1cXiVIjB4B_Jl0tVQQYwzoWwVUCGkd6ww04PJjaEhhRXKqwvMPX4EB6gIfCyeYcIyU8mKq6wdPo8QxHdMkAAAAAAAAAAAAAAAAABQoUGyYq"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "_about": "A ready rules file for a project whose client bans changes by an AI agent, for the hook in front of Claude Code (README, \"A client who bans AI changes\"). It refuses every call of the tools that edit or write a file (Edit, Write, MultiEdit, NotebookEdit), and every shell command (Bash) EXCEPT one in which each command is on the read-only list and is used in a way that only reads: ls, cat, head, tail, wc, grep, rg, find without an action that deletes, writes or starts a program, git status, log, diff, show, blame, ls-files and rev-parse, pwd, echo, cd, stat, cut, tr, diff, sort, uniq, true and false, with no redirect to a file. The list, with the reason for each entry, is src/read-only.ts. Anything the list does not know is refused: when in doubt, refuse. Monitor, PowerShell and Tmux are refused whole: their names stand beside Bash in a list in the Claude Code program (2.1.318), their commands are not read, and no call of one was ever seen. Read, Glob, Grep and every tool not named here are let through with no opinion. NOT COVERED: a tool that is not named here and writes (an MCP tool, a tool added or renamed later); a listed program that is another program on this machine; what git's own configuration tells git to start; what is read (a listed command can read any file the developer can). This file is the \"policy\" and \"tools\" of a hook config: add \"state\", and \"directory\", \"roots\" and \"passport\" for the off switch, as the README shows.",
+  "policy": {"mode": "auto", "perActionLimitCents": 0, "dailyLimitCents": 0, "destructive": "refuse"},
+  "tools": [
+    {"tool": "Edit", "kind": "destructive", "label": "edits a file", "target": {"field": "file_path"}},
+    {"tool": "Write", "kind": "destructive", "label": "writes a file", "target": {"field": "file_path"}},
+    {"tool": "MultiEdit", "kind": "destructive", "label": "edits a file", "target": {"field": "file_path"}},
+    {"tool": "NotebookEdit", "kind": "destructive", "label": "edits a notebook", "target": {"field": "notebook_path"}},
+    {"tool": "Bash", "kind": "destructive", "label": "runs a shell command that is not known to only read", "target": {"field": "command"}, "when": {"field": "command", "notReadOnly": true}},
+    {"tool": "Monitor", "kind": "destructive", "label": "starts a command this rules file does not read", "target": {"field": "command"}},
+    {"tool": "PowerShell", "kind": "destructive", "label": "starts a command this rules file does not read", "target": {"field": "command"}},
+    {"tool": "Tmux", "kind": "destructive", "label": "starts a command this rules file does not read", "target": {"field": "command"}}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "gatecheck_map": 1,
+  "_about": "An example map (examples/folder-map/README.md). One answer for each folder, given by the owner of the code, and one for the rest. Change the paths to your project's own, and write a role in \"contact\", never a person's name.",
+  "folders": [
+    { "path": "data/customers/", "ai": "no", "reason": "Customer data is personal data" },
+    { "path": "src/payments/", "ai": "ask", "contact": "The owner of the code", "reason": "This code moves money" },
+    { "path": "website/texts/", "ai": "only", "may": "change", "reason": "The texts of the website" }
+  ],
+  "rest": { "ai": "only", "may": "read" }
+}

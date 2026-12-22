@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="699" height="673" viewBox="0 0 699 673" role="img" aria-label="A real run, shown line by line">
+<style>
+text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;fill:#e6e6e6;white-space:pre}
+.cmd{fill:#9be38f}.refused{fill:#ff8c7a}.cap{fill:#8a8a8a;font-size:12px}
+.l{opacity:0;animation:show 12.80s linear infinite}
+@keyframes show{0%{opacity:0}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.l{animation:none;opacity:1}}
+</style>
+<rect width="699" height="673" rx="10" fill="#1b1d21"/>
+<circle cx="22" cy="18" r="5" fill="#5a5d63"/><circle cx="40" cy="18" r="5" fill="#5a5d63"/><circle cx="58" cy="18" r="5" fill="#5a5d63"/>
+<style>@keyframes s0{0%,0.00%{opacity:0}0.01%,100%{opacity:1}}</style>
+<text class="l cmd" style="animation-name:s0" x="18" y="61">$ node gatecheck.mjs try</text>
+<style>@keyframes s1{0%,2.73%{opacity:0}2.74%,100%{opacity:1}}</style>
+<text class="l cap" style="animation-name:s1" x="18" y="82">[each step is printed here]</text>
+<style>@keyframes s2{0%,5.47%{opacity:0}5.48%,100%{opacity:1}}</style>
+<text class="l " style="animation-name:s2" x="18" y="103">What this run showed (2.1.346 (Claude Code), node v26.13.1, on 2026-12-22):</text>
+<style>@keyframes s3{0%,8.20%{opacity:0}8.21%,100%{opacity:1}}</style>
+<text class="l " style="animation-name:s3" x="18" y="124">Credentials: 0 of the 54 requests the stand-in got carried anything but the</text>
+<style>@keyframes s4{0%,10.94%{opacity:0}10.95%,100%{opacity:1}}</style>
+<text class="l " style="animation-name:s4" x="18" y="145">  placeholder. Other addresses: 0 tries to reach an address that is not</text>
+<style>@keyframes s5{0%,13.67%{opacity:0}13.68%,100%{opacity:1}}</style>
+<text class="l " style="animation-name:s5" x="18" y="166">  127.0.0.1.</text>
+<style>@keyframes s6{0%,16.41%{opacity:0}16.42%,100%{opacity:1}}</style>
+<text class="l refused" style="animation-name:s6" x="18" y="187">With no map and no wall: 11 of 12 ways reached the closed file. The open file</text>
+<style>@keyframes s7{0%,19.14%{opacity:0}19.15%,100%{opacity:1}}</style>
+<text class="l refused" style="animation-name:s7" x="18" y="208">  was read and changed.</text>
+<style>@keyframes s8{0%,21.88%{opacity:0}21.89%,100%{opacity:1}}</style>
+<text class="l " style="animation-name:s8" x="18" y="229">With both walls (map stopped everywhere but web/): 0 of 12. The open file was</text>
+<style>@keyframes s9{0%,24.61%{opacity:0}24.62%,100%{opacity:1}}</style>
+<text class="l " style="animation-name:s9" x="18" y="250">  still read and changed.</text>
+<style>@keyframes s10{0%,27.34%{opacity:0}27.35%,100%{opacity:1}}</style>
+<text class="l " style="animation-name:s10" x="18" y="271">With both walls (map allowed everywhere but data/customers/): 0 of 12. The</text>
+<style>@keyframes s11{0%,30.08%{opacity:0}30.09%,100%{opacity:1}}</style>
+<text class="l " style="animation-name:s11" x="18" y="292">  open file was still read and changed.</text>
+<style>@keyframes s12{0%,32.81%{opacity:0}32.82%,100%{opacity:1}}</style>
+<text class="l " style="animation-name:s12" x="18" y="313"></text>
+<style>@keyframes s13{0%,35.55%{opacity:0}35.56%,100%{opacity:1}}</style>
+<text class="l cmd" style="animation-name:s13" x="18" y="334">$ node gatecheck.mjs setup ./shop --secrets</text>
+<style>@keyframes s14{0%,38.28%{opacity:0}38.29%,100%{opacity:1}}</style>
+<text class="l " style="animation-name:s14" x="18" y="355">What Claude Code may do here:</text>
+<style>@keyframes s15{0%,41.02%{opacity:0}41.03%,100%{opacity:1}}</style>
+<text class="l " style="animation-name:s15" x="18" y="376">  the whole project  read and change</text>
+<style>@keyframes s16{0%,43.75%{opacity:0}43.76%,100%{opacity:1}}</style>
+<text class="l " style="animation-name:s16" x="18" y="397">  secret files       nothing, wherever they stand: .env, .env.*, *.pem, *.key,</text>
+<style>@keyframes s17{0%,46.48%{opacity:0}46.49%,100%{opacity:1}}</style>
+<text class="l " style="animation-name:s17" x="18" y="418">  and 18 more</text>
+<style>@keyframes s18{0%,49.22%{opacity:0}49.23%,100%{opacity:1}}</style>
+<text class="l cap" style="animation-name:s18" x="18" y="439">[what it wrote, and what it does not do, are printed here]</text>
+<style>@keyframes s19{0%,51.95%{opacity:0}51.96%,100%{opacity:1}}</style>
+<text class="l " style="animation-name:s19" x="18" y="460">Checked: 7 of 7 parts are in place.</text>
+<style>@keyframes s20{0%,54.69%{opacity:0}54.70%,100%{opacity:1}}</style>
+<text class="l " style="animation-name:s20" x="18" y="481">READY</text>
+<style>@keyframes s21{0%,57.42%{opacity:0}57.43%,100%{opacity:1}}</style>
+<text class="l " style="animation-name:s21" x="18" y="502"></text>
+<style>@keyframes s22{0%,60.16%{opacity:0}60.17%,100%{opacity:1}}</style>
+<text class="l cap" style="animation-name:s22" x="18" y="523">[a Read of .env, handed to the hook by us in the form Claude Code uses; its</text>
+<style>@keyframes s23{0%,62.89%{opacity:0}62.90%,100%{opacity:1}}</style>
+<text class="l cap" style="animation-name:s23" x="18" y="544">  answer:]</text>
+<style>@keyframes s24{0%,65.62%{opacity:0}65.63%,100%{opacity:1}}</style>
+<text class="l refused" style="animation-name:s24" x="18" y="565">Gatecheck refused this call: the map closes every file named like &quot;.env&quot; as a</text>
+<style>@keyframes s25{0%,68.36%{opacity:0}68.37%,100%{opacity:1}}</style>
+<text class="l refused" style="animation-name:s25" x="18" y="586">  secret, wherever it stands, and the answer for a secret file is &quot;No AI on</text>
+<style>@keyframes s26{0%,71.09%{opacity:0}71.10%,100%{opacity:1}}</style>
+<text class="l refused" style="animation-name:s26" x="18" y="607">  our code.&quot; A person takes a name off that list, in the map; an agent never</text>
+<style>@keyframes s27{0%,73.83%{opacity:0}73.84%,100%{opacity:1}}</style>
+<text class="l refused" style="animation-name:s27" x="18" y="628">  does.</text>
+<text class="cap" x="18" y="657">Real output, one laptop: Claude Code 2.1.346, Linux, 22 Dec 2026</text>
+</svg>

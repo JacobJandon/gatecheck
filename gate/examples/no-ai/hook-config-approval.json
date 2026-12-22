@@ -1,0 +1,15 @@
+{
+  "_about": "A ready rules file for a repository whose client wants to APPROVE AI first, for the hook in front of Claude Code (examples/no-ai/README.md). As it stands it holds no approval, so every prompt handed to the hook is stopped and every tool call refused, with the reason and the contact below. When the client approves, write the approval into the \"repository\" rule: \"approval\": { \"by\": \"the client's head of engineering\", \"on\": \"2026-12-14\", \"until\": \"2027-03-31T00:00:00Z\" }. \"by\" is a role, not a name. \"on\" is the day. \"until\" is optional and in UTC: from that moment everything is stopped again. An approval that cannot be read stops everything. With an approval that holds, the hook decides by \"policy\" and \"tools\" as it does without the rule: \"tools\" is empty here, so every call is let through with no opinion; put your own rules there (examples/ban-ai-changes/ and examples/replay/ have some). The approval is part of the rules' fingerprint, so a record shows from which line on it was in force. It is the developer who writes it: the hook cannot check that the client said so. The stop is TWO settings, and scripts/project-settings.ts writes both; see the page beside this file.",
+  "policy": {
+    "mode": "auto",
+    "perActionLimitCents": 0,
+    "dailyLimitCents": 0,
+    "destructive": "review"
+  },
+  "tools": [],
+  "repository": {
+    "ai": "approval",
+    "reason": "This client approves AI tools repository by repository, and has not approved this one yet.",
+    "contact": "The person at our company who holds this client's contract."
+  }
+}

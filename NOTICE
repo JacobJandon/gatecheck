@@ -1,0 +1,49 @@
+gatecheck
+Copyright 2026 the Gatecheck authors
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use these files except in compliance
+with the License. A copy of the License is in the file LICENSE.
+
+Everything here runs in test mode. Nothing in this folder is a certificate, an audit or a compliance opinion.
+
+Third-party notices
+
+One third party's code is copied into this folder: gate/src/ml-dsa65.js, and the same code between
+"ML-DSA-65: BEGIN" and "ML-DSA-65: END" in web/verify.html, is npm @noble/post-quantum 0.2.1 and the
+@noble/hashes 1.6.0 it pins, joined into one file by gate/scripts/vendor-ml-dsa.mjs and not otherwise changed, so
+that the GitHub check and the page can check ML-DSA-65 with no package. Its licence, as each package ships it:
+
+  The MIT License (MIT)
+
+  Copyright (c) 2024 Paul Miller (https://paulmillr.com) (noble-post-quantum)
+  Copyright (c) 2022 Paul Miller (https://paulmillr.com) (noble-hashes)
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the “Software”), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in
+  all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+  THE SOFTWARE.
+
+The packages below are not part of this folder: `npm ci` fetches them, each under its own licence, at the versions
+and hashes package-lock.json names.
+
+  @ainra/middleware, @ainra/sdk                                 Apache-2.0 OR MIT
+  @noble/curves, @noble/hashes, @noble/post-quantum             MIT
+  hono, @hono/node-server                                       MIT
+  @types/node, undici-types (development only)                  MIT
+  typescript, playwright-core (development only)                Apache-2.0
+
+gate/specimens/ holds test passports, a test directory and test roots made by the Gatecheck authors with a test
+registrar, for one fixed moment. They are not real passports.

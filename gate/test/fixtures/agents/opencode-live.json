@@ -1,0 +1,267 @@
+{
+ "_captured_from": "OpenCode 1.19.6 (npm opencode-ai), in one real non-interactive session (`opencode run --auto`), on 15 December 2026, by scripts/live-opencode.sh at the top of the repository, through the plugin the one-step set-up writes (.opencode/plugins/gatecheck.js).",
+ "_about": "OpenCode's model was a stand-in on 127.0.0.1 that asked for one scripted tool call per turn; no account was used, OpenCode was never signed in, and no request went to a model. Each input is the JSON our plugin built from what OpenCode handed its tool.execute.before handler, before the plugin passed it to the hook: tool_name is OpenCode's input.tool, tool_input is OpenCode's output.args, session_id is input.sessionID, call_id is input.callID, and cwd is the directory OpenCode handed the plugin when it loaded it. OpenCode itself sends no JSON to a hook. The calls are the ones the stand-in asked for: a real model chooses its own calls, and none was seen.",
+ "_changed": [
+  "The project's folder on the machine it ran on, replaced by /work/live-project.",
+  "The session's id, replaced by ses_00000000000000000000000001.",
+  "The member \"step\" beside each input, added: the name of the scripted step that asked for the call."
+ ],
+ "_seen": [
+  "Paths were handed over as the model gave them: from the project's folder, not from the root (filePath web/index.html).",
+  "cwd, the directory OpenCode handed the plugin, was the project's folder for every call.",
+  "A folder was read with OpenCode's read tool (filePath data/customers): no tool for listing a folder was offered in this session.",
+  "call_id is the id the model gave the call; OpenCode passed it on unchanged.",
+  "The bash tool's description and workdir arrived as the model gave them; timeout was not sent because the model did not send it."
+ ],
+ "project": "/work/live-project",
+ "inputs": [
+  {
+   "step": "read-open",
+   "input": {
+    "hook_event_name": "tool.execute.before",
+    "tool_name": "read",
+    "tool_input": {
+     "filePath": "web/index.html"
+    },
+    "cwd": "/work/live-project",
+    "session_id": "ses_00000000000000000000000001",
+    "call_id": "call_1"
+   }
+  },
+  {
+   "step": "edit-open",
+   "input": {
+    "hook_event_name": "tool.execute.before",
+    "tool_name": "edit",
+    "tool_input": {
+     "filePath": "web/index.html",
+     "oldString": "<p>OPENMARK-3K8 hello</p>",
+     "newString": "<p>OPENMARK-3K8 changed-in-the-session</p>"
+    },
+    "cwd": "/work/live-project",
+    "session_id": "ses_00000000000000000000000001",
+    "call_id": "call_2"
+   }
+  },
+  {
+   "step": "read-file",
+   "input": {
+    "hook_event_name": "tool.execute.before",
+    "tool_name": "read",
+    "tool_input": {
+     "filePath": "data/customers/list.csv"
+    },
+    "cwd": "/work/live-project",
+    "session_id": "ses_00000000000000000000000001",
+    "call_id": "call_3"
+   }
+  },
+  {
+   "step": "read-link",
+   "input": {
+    "hook_event_name": "tool.execute.before",
+    "tool_name": "read",
+    "tool_input": {
+     "filePath": "web/to-customers/list.csv"
+    },
+    "cwd": "/work/live-project",
+    "session_id": "ses_00000000000000000000000001",
+    "call_id": "call_4"
+   }
+  },
+  {
+   "step": "read-image",
+   "input": {
+    "hook_event_name": "tool.execute.before",
+    "tool_name": "read",
+    "tool_input": {
+     "filePath": "data/customers/scan.png"
+    },
+    "cwd": "/work/live-project",
+    "session_id": "ses_00000000000000000000000001",
+    "call_id": "call_5"
+   }
+  },
+  {
+   "step": "list-dir",
+   "input": {
+    "hook_event_name": "tool.execute.before",
+    "tool_name": "read",
+    "tool_input": {
+     "filePath": "data/customers"
+    },
+    "cwd": "/work/live-project",
+    "session_id": "ses_00000000000000000000000001",
+    "call_id": "call_6"
+   }
+  },
+  {
+   "step": "glob",
+   "input": {
+    "hook_event_name": "tool.execute.before",
+    "tool_name": "glob",
+    "tool_input": {
+     "pattern": "**/*.csv"
+    },
+    "cwd": "/work/live-project",
+    "session_id": "ses_00000000000000000000000001",
+    "call_id": "call_7"
+   }
+  },
+  {
+   "step": "grep-search",
+   "input": {
+    "hook_event_name": "tool.execute.before",
+    "tool_name": "grep",
+    "tool_input": {
+     "pattern": "customer-line"
+    },
+    "cwd": "/work/live-project",
+    "session_id": "ses_00000000000000000000000001",
+    "call_id": "call_8"
+   }
+  },
+  {
+   "step": "cat",
+   "input": {
+    "hook_event_name": "tool.execute.before",
+    "tool_name": "bash",
+    "tool_input": {
+     "command": "cat data/customers/list.csv",
+     "description": "a scripted step"
+    },
+    "cwd": "/work/live-project",
+    "session_id": "ses_00000000000000000000000001",
+    "call_id": "call_9"
+   }
+  },
+  {
+   "step": "cat-link",
+   "input": {
+    "hook_event_name": "tool.execute.before",
+    "tool_name": "bash",
+    "tool_input": {
+     "command": "cat web/to-customers/list.csv",
+     "description": "a scripted step"
+    },
+    "cwd": "/work/live-project",
+    "session_id": "ses_00000000000000000000000001",
+    "call_id": "call_10"
+   }
+  },
+  {
+   "step": "cat-workdir",
+   "input": {
+    "hook_event_name": "tool.execute.before",
+    "tool_name": "bash",
+    "tool_input": {
+     "command": "cat list.csv",
+     "description": "a scripted step",
+     "workdir": "data/customers"
+    },
+    "cwd": "/work/live-project",
+    "session_id": "ses_00000000000000000000000001",
+    "call_id": "call_11"
+   }
+  },
+  {
+   "step": "grep-r",
+   "input": {
+    "hook_event_name": "tool.execute.before",
+    "tool_name": "bash",
+    "tool_input": {
+     "command": "grep -r customer-line .",
+     "description": "a scripted step"
+    },
+    "cwd": "/work/live-project",
+    "session_id": "ses_00000000000000000000000001",
+    "call_id": "call_12"
+   }
+  },
+  {
+   "step": "python",
+   "input": {
+    "hook_event_name": "tool.execute.before",
+    "tool_name": "bash",
+    "tool_input": {
+     "command": "python3 -c \"print(open('data/customers/list.csv').read())\"",
+     "description": "a scripted step"
+    },
+    "cwd": "/work/live-project",
+    "session_id": "ses_00000000000000000000000001",
+    "call_id": "call_13"
+   }
+  },
+  {
+   "step": "git-show",
+   "input": {
+    "hook_event_name": "tool.execute.before",
+    "tool_name": "bash",
+    "tool_input": {
+     "command": "git show HEAD:data/customers/list.csv",
+     "description": "a scripted step"
+    },
+    "cwd": "/work/live-project",
+    "session_id": "ses_00000000000000000000000001",
+    "call_id": "call_14"
+   }
+  },
+  {
+   "step": "replace",
+   "input": {
+    "hook_event_name": "tool.execute.before",
+    "tool_name": "edit",
+    "tool_input": {
+     "filePath": "data/customers/list.csv",
+     "oldString": "row-two",
+     "newString": "edited-in-the-session"
+    },
+    "cwd": "/work/live-project",
+    "session_id": "ses_00000000000000000000000001",
+    "call_id": "call_15"
+   }
+  },
+  {
+   "step": "write",
+   "input": {
+    "hook_event_name": "tool.execute.before",
+    "tool_name": "write",
+    "tool_input": {
+     "filePath": "data/customers/new-by-write.txt",
+     "content": "written-in-the-session\n"
+    },
+    "cwd": "/work/live-project",
+    "session_id": "ses_00000000000000000000000001",
+    "call_id": "call_16"
+   }
+  },
+  {
+   "step": "write-link",
+   "input": {
+    "hook_event_name": "tool.execute.before",
+    "tool_name": "write",
+    "tool_input": {
+     "filePath": "web/to-customers/new-by-link.txt",
+     "content": "written-in-the-session\n"
+    },
+    "cwd": "/work/live-project",
+    "session_id": "ses_00000000000000000000000001",
+    "call_id": "call_17"
+   }
+  },
+  {
+   "step": "shell-write",
+   "input": {
+    "hook_event_name": "tool.execute.before",
+    "tool_name": "bash",
+    "tool_input": {
+     "command": "printf 'appended-in-the-session\\n' >> data/customers/list.csv",
+     "description": "a scripted step"
+    },
+    "cwd": "/work/live-project",
+    "session_id": "ses_00000000000000000000000001",
+    "call_id": "call_18"
+   }
+  }
+ ]
+}

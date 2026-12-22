@@ -1,0 +1,15 @@
+{
+  "_about": "A ready rules file for a repository whose client allows NO AI, for the hook in front of Claude Code (examples/no-ai/README.md). Its one rule is \"repository\": every prompt handed to the hook is stopped with the reason and the contact below, and every tool call is refused. Change \"reason\" and \"contact\" to your own words: they are shown to whoever sends a prompt. Write a role or a team in \"contact\", not a person. \"tools\" is empty because nothing is weighed: every call is refused before a rule is looked for. Add \"state\" for the signed log (one line for each stopped prompt, with no word of the prompt). The stop is TWO settings, and scripts/project-settings.ts writes both: this hook on the event that hands it the prompt, and CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC. With the hook alone, in the sessions we tested, Claude Code still sent the typed line to the model's address in two small requests. What it does not stop: the page beside this file.",
+  "policy": {
+    "mode": "auto",
+    "perActionLimitCents": 0,
+    "dailyLimitCents": 0,
+    "destructive": "review"
+  },
+  "tools": [],
+  "repository": {
+    "ai": "no",
+    "reason": "The contract for this repository forbids the use of AI tools on this code.",
+    "contact": "The person at our company who holds this client's contract."
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "gatecheck",
+  "version": "0.1.0",
+  "description": "Gatecheck's hook on every tool call of Claude Code, under the project's gatecheck-hook-config.json and its map of folders. ONE WALL ONLY: a plugin cannot write permissions.deny, so the second wall is not here; gate/scripts/setup.ts writes both. Every tool call is refused in a project with no gatecheck-hook-config.json, and when the hook cannot start or does not answer in 20 seconds. Whoever disables the plugin takes the hook out. A file named with @ in a prompt reaches the model without the hook. Not a sandbox. Test mode only.",
+  "author": { "name": "Gatecheck" },
+  "license": "Apache-2.0",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/gate/scripts/agent-hook.mjs", "${CLAUDE_PROJECT_DIR}/gatecheck-hook-config.json"],
+            "timeout": 20,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}

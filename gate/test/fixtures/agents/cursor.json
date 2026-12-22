@@ -1,0 +1,54 @@
+{
+  "_source": "https://cursor.com/docs/agent/hooks",
+  "_served_from": "https://docs.grok.com/build/agents-window/hooks (where the address above led on the day it was read)",
+  "_read": "2026-12-12",
+  "_page_updated": "December 9, 2026",
+  "_about": "Hook inputs for the Cursor adapter (src/agents.ts), built by hand from the page above: its common input fields, its preToolUse example and its beforeShellExecution input, and the outputs it prints. Nothing here was captured from Cursor: Cursor was never installed, started or signed in to when these were written, so these are the documented shapes and not a real session's. The repository, the commands and every id are invented; user_email is null.",
+  "_unclear": [
+    "The product's name. On the day it was read, the text of the page at this address called the product \"Grok Build\", with the same .cursor/hooks.json file and the same event names. The adapter keeps the name the address has.",
+    "Two surfaces. The page describes hooks for an \"Agents Window\" (.cursor/hooks.json, camelCase events) and for a \"Terminal UI\" (files under .grok/hooks/, PascalCase events, its own trust step). The adapter reads the first only. The second is not covered.",
+    "\"ask\". For preToolUse the page says: \"ask\" is accepted by the schema but not enforced for preToolUse today. For beforeShellExecution it lists \"ask\" with no such note; a report on Cursor's forum (not read again when this was written) says a command put to a person there can still run in the sandboxed shell. The adapter never answers \"ask\": a call the policy sends to a person is refused.",
+    "A file call. The page gives the tool_input of a Shell call only. It names Write and Delete as tool types and shows no input for them. The Write call below is built by analogy with the page's afterFileEdit input (file_path); whether a real preToolUse Write call names its file that way is not known. The adapter also reads path and target_file, and refuses a Write, Edit or Delete call that has none of the three.",
+    "The folder. The page's Shell call carries tool_input.working_directory beside cwd, and does not say how they differ. The adapter reads script files a command starts from working_directory when it is there, and from cwd otherwise.",
+    "No opinion. The page gives \"allow\" (\"to proceed\") and \"deny\", counts no output as a failed hook, and blocks on an answer that does not fit its schema. So the adapter answers {\"permission\": \"allow\"} for a call the rules have no opinion on. The page does not say whether a hook's \"allow\" also stands in for Cursor's own approval of the call. That is not known.",
+    "Trust. The page says a project's hooks \"run without a separate trust step\" in the Agents Window, and also that they \"require the workspace to be trusted to run\".",
+    "The \"documented\" members below leave out what the adapter does not use: model, model_id and model_params in the input, updated_input in the output.",
+    "One command, two hooks. The page does not say whether a shell command starts both preToolUse (tool_name Shell) and beforeShellExecution. With both installed, one command may be decided and logged twice. The install note says to use preToolUse alone.",
+    "A hook that fails. The page says: exit code 2 blocks; any other failing exit code, a crash, a timeout or no output lets the call run unless the hook's definition sets failClosed: true; invalid JSON blocks. The adapter always prints an answer, and refuses with exit code 2."
+  ],
+  "documented": {
+    "preToolUse_input": { "tool_name": "Shell", "tool_input": { "command": "npm install", "working_directory": "/project" }, "tool_use_id": "abc123", "cwd": "/project", "agent_message": "Installing dependencies..." },
+    "preToolUse_output": { "permission": "allow | deny", "user_message": "<message shown in client when denied>", "agent_message": "<message sent to agent when denied>" },
+    "beforeShellExecution_input": { "command": "<full terminal command>", "cwd": "<current working directory>", "sandbox": false },
+    "beforeShellExecution_output": { "permission": "allow | deny | ask", "user_message": "<message shown in client>", "agent_message": "<message sent to agent>" },
+    "allow": { "permission": "allow" },
+    "exit_codes": "Exit code 0 - Hook succeeded, use the JSON output. Exit code 2 - Block the action (equivalent to returning permission: \"deny\"). Other exit codes - Hook failed, action proceeds (fail-open by default).",
+    "common_input_fields": ["conversation_id", "generation_id", "model", "hook_event_name", "cursor_version", "workspace_roots", "user_email", "transcript_path"]
+  },
+  "base": { "conversation_id": "cursor-conversation-0001", "generation_id": "generation-0001", "model": "example-model", "cursor_version": "1.7.2", "workspace_roots": ["/work/harbour-bookings"], "user_email": null, "transcript_path": null },
+  "marked": [
+    { "kind": "deletes files", "input": { "hook_event_name": "preToolUse", "tool_name": "Shell", "tool_input": { "command": "rm -rf dist coverage", "working_directory": "/work/harbour-bookings" }, "tool_use_id": "tool-0001", "cwd": "/work/harbour-bookings" }, "shell": { "hook_event_name": "beforeShellExecution", "command": "rm -rf dist coverage", "cwd": "/work/harbour-bookings", "sandbox": false } },
+    { "kind": "pushes to a remote", "input": { "hook_event_name": "preToolUse", "tool_name": "Shell", "tool_input": { "command": "git push origin fix/late-fee-rounding", "working_directory": "/work/harbour-bookings" }, "tool_use_id": "tool-0002", "cwd": "/work/harbour-bookings" }, "shell": { "hook_event_name": "beforeShellExecution", "command": "git push origin fix/late-fee-rounding", "cwd": "/work/harbour-bookings", "sandbox": false } },
+    { "kind": "rewrites or discards git history", "input": { "hook_event_name": "preToolUse", "tool_name": "Shell", "tool_input": { "command": "git push --force origin fix/late-fee-rounding", "working_directory": "/work/harbour-bookings" }, "tool_use_id": "tool-0003", "cwd": "/work/harbour-bookings" }, "shell": { "hook_event_name": "beforeShellExecution", "command": "git push --force origin fix/late-fee-rounding", "cwd": "/work/harbour-bookings", "sandbox": false } },
+    { "kind": "stops a process", "input": { "hook_event_name": "preToolUse", "tool_name": "Shell", "tool_input": { "command": "kill 4242", "working_directory": "/work/harbour-bookings" }, "tool_use_id": "tool-0004", "cwd": "/work/harbour-bookings" }, "shell": { "hook_event_name": "beforeShellExecution", "command": "kill 4242", "cwd": "/work/harbour-bookings", "sandbox": false } },
+    { "kind": "runs as administrator", "input": { "hook_event_name": "preToolUse", "tool_name": "Shell", "tool_input": { "command": "sudo systemctl restart nginx", "working_directory": "/work/harbour-bookings" }, "tool_use_id": "tool-0005", "cwd": "/work/harbour-bookings" }, "shell": { "hook_event_name": "beforeShellExecution", "command": "sudo systemctl restart nginx", "cwd": "/work/harbour-bookings", "sandbox": false } },
+    { "kind": "fetches from the network", "input": { "hook_event_name": "preToolUse", "tool_name": "Shell", "tool_input": { "command": "curl -sS https://status.harbour-bookings.test/api/health", "working_directory": "/work/harbour-bookings" }, "tool_use_id": "tool-0006", "cwd": "/work/harbour-bookings" }, "shell": { "hook_event_name": "beforeShellExecution", "command": "curl -sS https://status.harbour-bookings.test/api/health", "cwd": "/work/harbour-bookings", "sandbox": false } },
+    { "kind": "installs packages", "input": { "hook_event_name": "preToolUse", "tool_name": "Shell", "tool_input": { "command": "npm install --save-dev fast-check", "working_directory": "/work/harbour-bookings" }, "tool_use_id": "tool-0007", "cwd": "/work/harbour-bookings" }, "shell": { "hook_event_name": "beforeShellExecution", "command": "npm install --save-dev fast-check", "cwd": "/work/harbour-bookings", "sandbox": false } },
+    { "kind": "changes permissions or owners", "input": { "hook_event_name": "preToolUse", "tool_name": "Shell", "tool_input": { "command": "chmod +x scripts/release.sh", "working_directory": "/work/harbour-bookings" }, "tool_use_id": "tool-0008", "cwd": "/work/harbour-bookings" }, "shell": { "hook_event_name": "beforeShellExecution", "command": "chmod +x scripts/release.sh", "cwd": "/work/harbour-bookings", "sandbox": false } },
+    { "kind": "edits a system, settings or credential file", "input": { "hook_event_name": "preToolUse", "tool_name": "Write", "tool_input": { "file_path": "/work/harbour-bookings/.env.local" }, "tool_use_id": "tool-0009", "cwd": "/work/harbour-bookings" } }
+  ],
+  "unmarked": [
+    { "input": { "hook_event_name": "preToolUse", "tool_name": "Shell", "tool_input": { "command": "git status --short", "working_directory": "/work/harbour-bookings" }, "tool_use_id": "tool-0010", "cwd": "/work/harbour-bookings" } },
+    { "input": { "hook_event_name": "beforeShellExecution", "command": "npm test -- late-fee", "cwd": "/work/harbour-bookings", "sandbox": false } },
+    { "input": { "hook_event_name": "preToolUse", "tool_name": "Read", "tool_input": {}, "tool_use_id": "tool-0011", "cwd": "/work/harbour-bookings" } },
+    { "input": { "hook_event_name": "preToolUse", "tool_name": "MCP:search_issues", "tool_input": {}, "tool_use_id": "tool-0012", "cwd": "/work/harbour-bookings" } }
+  ],
+  "unreadable": [
+    { "why": "no hook event", "input": { "tool_name": "Shell", "tool_input": { "command": "ls" } } },
+    { "why": "an event the adapter does not read", "input": { "hook_event_name": "beforeMCPExecution", "tool_name": "search_issues", "tool_input": "{}" } },
+    { "why": "no tool name", "input": { "hook_event_name": "preToolUse", "tool_input": { "command": "ls" } } },
+    { "why": "a shell command that is not text", "input": { "hook_event_name": "beforeShellExecution", "cwd": "/work/harbour-bookings", "sandbox": false } },
+    { "why": "a Write call with no file path the adapter can read", "input": { "hook_event_name": "preToolUse", "tool_name": "Write", "tool_input": { "contents": "LATE_FEE_ROUNDING=half-up" } } },
+    { "why": "a Delete call with no file path the adapter can read", "input": { "hook_event_name": "preToolUse", "tool_name": "Delete", "tool_input": {} } }
+  ]
+}

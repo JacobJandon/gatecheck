@@ -1,0 +1,11 @@
+{
+  "_about": "Everything is open to the AI except what the list closes. A made-up project: change the folders to your own.",
+  "gatecheck_map": 1,
+  "agreed": { "by": "the client's head of engineering", "on": "2026-12-15" },
+  "folders": [
+    { "path": "payments/", "ai": "no", "reason": "Payment code" },
+    { "path": "data/customers/", "ai": "no", "reason": "Personal data" },
+    { "path": "infra/", "ai": "ask", "contact": "The client's head of engineering" }
+  ],
+  "rest": { "ai": "only", "may": "change" }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "gatecheck",
+  "version": "0.1.0",
+  "description": "A hook that decides each tool call of a coding agent before it runs and signs every line of its log as it writes it, and the check of a record a client was given, offline. Test mode only.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --disable-warning=ExperimentalWarning --import ./gate/test/tidy.ts --test gate/test/*.test.ts api/test/*.test.ts web/test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "check-record": "node --disable-warning=ExperimentalWarning gate/scripts/check-record.ts",
+    "lint:security": "semgrep scan --config .semgrep/rules.yml --metrics=off --disable-version-check --error ."
+  },
+  "dependencies": {
+    "@ainra/middleware": "0.10.2",
+    "@ainra/sdk": "0.10.2",
+    "@hono/node-server": "2.1.11",
+    "@noble/curves": "1.9.7",
+    "@noble/post-quantum": "0.2.1",
+    "hono": "4.13.23"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "playwright-core": "1.56.1",
+    "typescript": "5.9.3"
+  }
+}

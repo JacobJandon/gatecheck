@@ -1,0 +1,52 @@
+{
+  "_source": "https://geminicli.com/docs/hooks/reference/",
+  "_also_read": ["https://geminicli.com/docs/reference/tools/", "https://geminicli.com/docs/hooks/", "https://geminicli.com/docs/hooks/writing-hooks/"],
+  "_read": "2026-12-12",
+  "_page_updated": "Dec 9, 2026",
+  "_about": "Hook inputs for the Gemini CLI adapter (src/agents.ts), built by hand from the page above: its base input schema, the BeforeTool input fields, and the exit codes and output fields it gives. Nothing here was captured from Gemini CLI: it was never installed, started or signed in to when these were written, so these are the documented shapes and not a real session's. The repository, the commands and every id are invented.",
+  "_unclear": [
+    "\"ask\". The page gives BeforeTool two decisions, \"allow\" and \"deny\" (alias \"block\"), and no answer that asks a person. So the adapter never asks: a call the policy sends to a person is refused.",
+    "The blocking form. The page gives two: exit code 0 with {\"decision\": \"deny\", \"reason\": ...} on stdout (\"Preferred for all logic\"), and exit code 2 with the reason on stderr (\"System Block\"). The adapter uses the first for a decision and the second when it cannot do its work.",
+    "No opinion. The page says that with exit code 0 \"stdout is parsed as JSON\", and does not say what empty output does. The guide to writing hooks prints {} (\"Return success (exit 0) with empty JSON\") from a tool hook that only logs, and {\"decision\": \"allow\"} from one that allows. The adapter prints {}: no page says whether a hook's \"allow\" stands in for the person's own confirmation of a tool that needs one, and the hook must not approve a call for them.",
+    "Tool names. The page names run_shell_command and read_file, and sends the reader to the tools reference for the rest. That reference (read the same day) lists run_shell_command with command, description, dir_path and is_background, write_file with file_path and content, and replace with file_path, old_string, new_string, instruction and allow_multiple. Whether file_path reaches a hook from the root or from the project's folder is not said; the adapter takes a path that is not from the root as from cwd.",
+    "systemMessage. The page lists it among the common output fields (\"Displayed immediately to the user in the terminal\"). The adapter sends a refusal's reason there too, so that the person sees it and not only the agent.",
+    "Trust. Not on the reference page. The hooks overview (read the same day) says: \"Gemini CLI fingerprints project hooks. If a hook's name or command changes (for example, via git pull), it is treated as a new, untrusted hook and you will be warned before it executes.\" It names no command for the trust step.",
+    "Output that is not JSON. The hooks overview says that if stdout holds text that is not JSON, \"the CLI will default to Allow\". The adapter prints one JSON object and nothing else.",
+    "A hook that fails. The page says any exit code other than 0 and 2 is a warning and \"the CLI continues\". The adapter refuses with exit code 2.",
+    "The page's banner says that for some accounts Gemini CLI was replaced by another tool on 18 June 2026. Whether that tool has the same hook is not known and is not covered."
+  ],
+  "documented": {
+    "base_input": { "session_id": "string", "transcript_path": "string", "cwd": "string", "hook_event_name": "string", "timestamp": "string" },
+    "before_tool_input_fields": ["tool_name", "tool_input", "mcp_context", "original_request_name"],
+    "exit_codes": "0: Success. stdout is parsed as JSON. Preferred for all logic. 2: System Block. The action is blocked; stderr is used as the rejection reason. Other: Warning. A non-fatal failure occurred; the CLI continues with a warning.",
+    "decision": "\"allow\" or \"deny\" (alias \"block\"). Specific impact depends on the event.",
+    "reason": "The feedback/error message provided when a decision is \"deny\".",
+    "common_output_fields": ["systemMessage", "suppressOutput", "continue", "stopReason", "decision", "reason"],
+    "does_nothing": {},
+    "tool_arguments": { "run_shell_command": ["command", "description", "dir_path", "is_background"], "write_file": ["file_path", "content"], "replace": ["file_path", "old_string", "new_string", "instruction", "allow_multiple"] }
+  },
+  "base": { "session_id": "gemini-session-0001", "transcript_path": "/work/.gemini/tmp/session-0001.json", "cwd": "/work/harbour-bookings", "hook_event_name": "BeforeTool", "timestamp": "2026-12-12T09:30:00.000Z" },
+  "marked": [
+    { "kind": "deletes files", "input": { "tool_name": "run_shell_command", "tool_input": { "command": "rm -rf dist coverage" } } },
+    { "kind": "pushes to a remote", "input": { "tool_name": "run_shell_command", "tool_input": { "command": "git push origin fix/late-fee-rounding" } } },
+    { "kind": "rewrites or discards git history", "input": { "tool_name": "run_shell_command", "tool_input": { "command": "git push --force origin fix/late-fee-rounding" } } },
+    { "kind": "stops a process", "input": { "tool_name": "run_shell_command", "tool_input": { "command": "kill 4242" } } },
+    { "kind": "runs as administrator", "input": { "tool_name": "run_shell_command", "tool_input": { "command": "sudo systemctl restart nginx" } } },
+    { "kind": "fetches from the network", "input": { "tool_name": "run_shell_command", "tool_input": { "command": "curl -sS https://status.harbour-bookings.test/api/health" } } },
+    { "kind": "installs packages", "input": { "tool_name": "run_shell_command", "tool_input": { "command": "npm install --save-dev fast-check" } } },
+    { "kind": "changes permissions or owners", "input": { "tool_name": "run_shell_command", "tool_input": { "command": "chmod +x scripts/release.sh" } } },
+    { "kind": "edits a system, settings or credential file", "input": { "tool_name": "replace", "tool_input": { "file_path": "/work/harbour-bookings/.env.local", "old_string": "LATE_FEE_ROUNDING=down", "new_string": "LATE_FEE_ROUNDING=half-up" } } }
+  ],
+  "unmarked": [
+    { "input": { "tool_name": "run_shell_command", "tool_input": { "command": "git status --short" } } },
+    { "input": { "tool_name": "read_file", "tool_input": { "file_path": "/work/harbour-bookings/README.md" } } },
+    { "input": { "tool_name": "replace", "tool_input": { "file_path": "/work/harbour-bookings/src/billing/late-fee.ts", "old_string": "Math.floor", "new_string": "Math.round" } } },
+    { "input": { "tool_name": "mcp_tracker_search_issues", "tool_input": { "query": "late fee" }, "mcp_context": {} } }
+  ],
+  "unreadable": [
+    { "why": "no tool name", "input": { "tool_input": { "command": "ls" } } },
+    { "why": "an event the adapter does not read", "input": { "hook_event_name": "AfterTool", "tool_name": "run_shell_command", "tool_input": { "command": "ls" } } },
+    { "why": "a shell call whose command is not text", "input": { "tool_name": "run_shell_command", "tool_input": {} } },
+    { "why": "a write_file call with no file path", "input": { "tool_name": "write_file", "tool_input": { "content": "LATE_FEE_ROUNDING=half-up" } } }
+  ]
+}

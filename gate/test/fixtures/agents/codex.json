@@ -1,0 +1,49 @@
+{
+  "_source": "https://developers.openai.com/codex/hooks",
+  "_served_from": "https://learn.chatgpt.com/docs/hooks (where the address above led on the day it was read)",
+  "_read": "2026-12-12",
+  "_about": "Hook inputs for the Codex adapter (src/agents.ts), built by hand from the page above: the fields under \"Common input fields\" and \"PreToolUse\", and the outputs that page prints. Nothing here was captured from Codex: Codex was never installed, started or signed in to when these were written, so these are the documented shapes and not a real session's. The repository, the commands and every id are invented. LATER, on 15 December 2026, Codex 0.177.4 was run once, non-interactive, against a stand-in for the model: what it handed the hook is in codex-live.json beside this file, and each line below that the run touched says what was seen. This file stays the page's shapes.",
+  "_unclear": [
+    "The shell tool's name. The page says shell commands and unified exec (exec_command) both reach a hook as \"Bash\" (\"Match as Bash\"; tool_name is the \"canonical hook tool name, such as Bash\"). An open issue names shell_command and exec_command instead; that issue is not on the page. The adapter reads Bash, exec_command, shell_command, shell and local_shell as a shell. SEEN on 15 December 2026 (Codex 0.177.4): the model's tool was exec_command and it reached the hook as \"Bash\". The other names were not seen.",
+    "The shell command's form. The page says \"Bash and apply_patch use tool_input.command\" and, of a rewritten call, that the command is a string. Codex's own shell tool takes its command as a list of words; whether such a list ever reaches a hook is not on the page. The adapter reads text only and refuses a command that is not text. SEEN (0.177.4): text, in every shell call of the run. Also seen: a patch handed to the shell (apply_patch with a here-document) reaches the hook as \"Bash\", and Codex applies it as a patch; the adapter reads such a command as the shell command and as the files its patch names.",
+    "Not a complete boundary. The page says: \"Some specialized tool paths can opt out of the default hook path. Treat tool hooks as a useful guardrail, not a complete enforcement boundary.\" Hosted tools (its example: WebSearch) do not reach a hook at all. SEEN (0.177.4): text typed to a running program (write_stdin) did not reach the hook, as the page's section on tool coverage says.",
+    "\"ask\". The page says: permissionDecision \"ask\" is \"parsed but not supported yet. Codex marks the hook run as failed, reports the error, and continues the tool call.\" So the adapter never answers \"ask\": a call the policy sends to a person is refused. NOT RUN: no call of the run was one the rules send to a person.",
+    "The folder. The page calls cwd the \"working directory for the session\". SEEN (0.177.4): for a shell call that named a working folder of its own, cwd was that folder, not the session's.",
+    "The trust step. The page says a hook that was not reviewed and trusted is skipped. SEEN (0.177.4): in non-interactive mode an unreviewed hook was skipped and Codex's output said nothing of it. The run's other sessions used --dangerously-bypass-hook-trust; trusting a hook through /hooks was not run.",
+    "No opinion. The page says \"Exit 0 with no output is treated as success and Codex continues\". It does not show an empty JSON object as an answer, so the adapter prints nothing. SEEN (0.177.4): with no output the call ran, and the page's deny shape stopped it.",
+    "apply_patch. The page says only that it carries its text in tool_input.command. The patch's own format is not on the page; the patches below use the header lines of Codex's patch format as its open source describes it (\"*** Update File: \", \"*** Add File: \", \"*** Delete File: \"). SEEN (0.177.4): patches with \"*** Update File: \" and \"*** Add File: \" were applied by Codex and arrived at the hook as text in tool_input.command, with one more member the page does not list (tool_target_is_remote). \"*** Delete File: \" and \"*** Move to: \" were not in the run.",
+    "A hook that fails. The page says a hook run that Codex marks as failed is reported and the tool call continues. In its section on hooks with cloud orchestration it says a PreToolUse \"error, timeout, or malformed response can let the tool run\". It does not say in one place what a local hook's other failing exit codes or a timeout do. It gives exit code 2 with the reason on stderr as a way to block, and the adapter refuses that way. SEEN (0.177.4): exit code 2 stopped every call; a hook command whose program was not there (it ends with another exit code) was marked failed and every call ran. A timeout was not run.",
+    "The call's id. The page lists tool_use_id among the fields of the PreToolUse input, and that is all this file takes from it: every id here (\"call-0001\") is invented, and the form of an id Codex itself makes is not recorded here. The adapter keeps an id only when it is letters, digits, \"-\" and \"_\", at most 128 of them; if Codex's ids hold any other character, none is kept. Nothing is compared with a kept id: there is no reader of Codex's session files. SEEN (0.177.4): tool_use_id was the id the model gave the call. The model was a stand-in, so the ids were the stand-in's own (call_standin_<n>); the form of an id a real model gives was not seen."
+  ],
+  "documented": {
+    "deny": { "hookSpecificOutput": { "hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "Destructive command blocked by hook." } },
+    "older_block": { "decision": "block", "reason": "Destructive command blocked by hook." },
+    "no_opinion": "Exit 0 with no output is treated as success and Codex continues.",
+    "exit_2": "You can also use exit code 2 and write the blocking reason to stderr.",
+    "input_fields": ["session_id", "transcript_path", "cwd", "hook_event_name", "model", "permission_mode", "turn_id", "tool_name", "tool_use_id", "tool_input"]
+  },
+  "base": { "session_id": "codex-session-0001", "transcript_path": null, "cwd": "/work/harbour-bookings", "hook_event_name": "PreToolUse", "model": "example-model", "permission_mode": "default", "turn_id": "turn-0001", "tool_use_id": "call-0001" },
+  "marked": [
+    { "kind": "deletes files", "input": { "tool_name": "Bash", "tool_input": { "command": "rm -rf dist coverage" } } },
+    { "kind": "pushes to a remote", "input": { "tool_name": "Bash", "tool_input": { "command": "git push origin fix/late-fee-rounding" } } },
+    { "kind": "rewrites or discards git history", "input": { "tool_name": "Bash", "tool_input": { "command": "git push --force origin fix/late-fee-rounding" } } },
+    { "kind": "stops a process", "input": { "tool_name": "Bash", "tool_input": { "command": "kill 4242" } } },
+    { "kind": "runs as administrator", "input": { "tool_name": "Bash", "tool_input": { "command": "sudo systemctl restart nginx" } } },
+    { "kind": "fetches from the network", "input": { "tool_name": "Bash", "tool_input": { "command": "curl -sS https://status.harbour-bookings.test/api/health" } } },
+    { "kind": "installs packages", "input": { "tool_name": "Bash", "tool_input": { "command": "npm install --save-dev fast-check" } } },
+    { "kind": "changes permissions or owners", "input": { "tool_name": "Bash", "tool_input": { "command": "chmod +x scripts/release.sh" } } },
+    { "kind": "edits a system, settings or credential file", "input": { "tool_name": "apply_patch", "tool_input": { "command": "*** Begin Patch\n*** Update File: .env.local\n@@\n-LATE_FEE_ROUNDING=down\n+LATE_FEE_ROUNDING=half-up\n*** End Patch" } } }
+  ],
+  "unmarked": [
+    { "input": { "tool_name": "Bash", "tool_input": { "command": "git status --short" } } },
+    { "input": { "tool_name": "apply_patch", "tool_input": { "command": "*** Begin Patch\n*** Update File: src/billing/late-fee.ts\n@@\n-return Math.floor(cents * rate);\n+return Math.round(cents * rate);\n*** End Patch" } } },
+    { "input": { "tool_name": "mcp__filesystem__read_file", "tool_input": { "path": "/work/harbour-bookings/README.md" } } },
+    { "input": { "tool_name": "update_plan", "tool_input": { "plan": [] } } }
+  ],
+  "unreadable": [
+    { "why": "no tool name", "input": { "tool_input": { "command": "ls" } } },
+    { "why": "an event the adapter does not read", "input": { "hook_event_name": "PermissionRequest", "tool_name": "Bash", "tool_input": { "command": "ls" } } },
+    { "why": "a shell call whose command is not text", "input": { "tool_name": "Bash", "tool_input": { "command": ["bash", "-lc", "rm -rf dist"] } } },
+    { "why": "a patch in which no file can be read", "input": { "tool_name": "apply_patch", "tool_input": { "command": "not a patch" } } }
+  ]
+}

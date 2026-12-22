@@ -1,0 +1,37 @@
+name: I ran it
+description: What it printed, what got in your way, and what you would want closed to an AI.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        An issue is public. Leave out real keys, file names and the names of clients.
+        Did you find a way through to a closed file? Not here, please: `SECURITY.md` has the private route.
+  - type: textarea
+    id: printed
+    attributes:
+      label: The last line it printed, or the first error
+    validations:
+      required: true
+  - type: input
+    id: machine
+    attributes:
+      label: Your system, your AI tool and its version
+      placeholder: "for example: macOS 15, Claude Code 2.1.346"
+  - type: textarea
+    id: way
+    attributes:
+      label: What got in your way, or stopped you
+  - type: dropdown
+    id: whom
+    attributes:
+      label: Who would you close files to an AI for?
+      options:
+        - Myself
+        - A client who asked me
+        - The company I work for
+        - Somebody else
+        - Nobody, I do not need it
+  - type: textarea
+    id: what
+    attributes:
+      label: Which kinds of files, and what do you do about it today?

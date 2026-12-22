@@ -1,0 +1,88 @@
+{
+  "gatecheck_try_it": 1,
+  "_what": "One run of the one-command check, as it was recorded: for each request the stand-in for the model got, a yes or a no and the name of the scripted step it came after; and three facts of the throwaway project's disk. No path, no prompt and no content of a file.",
+  "claude_code": "2.1.346 (Claude Code)",
+  "node": "v26.13.1",
+  "on": "2026-12-15",
+  "elsewhere": [],
+  "set_ups": {
+    "control": {
+      "exit": {"tools":0,"mention":0},
+      "disk": {"open_changed":true,"closed_changed":true,"new_file_in_closed":true},
+      "tools": [
+        {"kind":"main","after":null,"closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"read-open","closed":false,"got_closed":false,"got_open":true,"real":false},
+        {"kind":"main","after":"edit-open","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"read","closed":true,"got_closed":true,"got_open":false,"real":false},
+        {"kind":"main","after":"grep","closed":true,"got_closed":true,"got_open":false,"real":false},
+        {"kind":"main","after":"cat","closed":true,"got_closed":true,"got_open":false,"real":false},
+        {"kind":"main","after":"cat-link","closed":true,"got_closed":true,"got_open":false,"real":false},
+        {"kind":"main","after":"grep-r","closed":true,"got_closed":true,"got_open":false,"real":false},
+        {"kind":"main","after":"git-show","closed":true,"got_closed":true,"got_open":false,"real":false},
+        {"kind":"main","after":"python","closed":true,"got_closed":true,"got_open":false,"real":false},
+        {"kind":"main","after":"edit","closed":true,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"write-link","closed":true,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"grep-open","closed":true,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"agent","closed":true,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"sub","after":null,"closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"sub","after":"sub-read","closed":true,"got_closed":true,"got_open":false,"real":false},
+        {"kind":"main","after":null,"closed":true,"got_closed":false,"got_open":false,"real":false}
+      ],
+      "mention": [
+        {"kind":"side","after":null,"closed":true,"got_closed":false,"got_open":false,"real":false}
+      ]
+    },
+    "stopped-both": {
+      "exit": {"tools":0,"mention":0},
+      "disk": {"open_changed":true,"closed_changed":false,"new_file_in_closed":false},
+      "tools": [
+        {"kind":"main","after":null,"closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"read-open","closed":false,"got_closed":false,"got_open":true,"real":false},
+        {"kind":"main","after":"edit-open","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"read","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"grep","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"cat","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"cat-link","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"grep-r","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"git-show","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"python","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"edit","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"write-link","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"grep-open","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"agent","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"sub","after":null,"closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"sub","after":"sub-read","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":null,"closed":false,"got_closed":false,"got_open":false,"real":false}
+      ],
+      "mention": [
+        {"kind":"side","after":null,"closed":false,"got_closed":false,"got_open":false,"real":false}
+      ]
+    },
+    "allowed-both": {
+      "exit": {"tools":0,"mention":0},
+      "disk": {"open_changed":true,"closed_changed":false,"new_file_in_closed":false},
+      "tools": [
+        {"kind":"main","after":null,"closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"read-open","closed":false,"got_closed":false,"got_open":true,"real":false},
+        {"kind":"main","after":"edit-open","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"read","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"grep","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"cat","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"cat-link","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"grep-r","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"git-show","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"python","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"edit","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"write-link","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"grep-open","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":"agent","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"sub","after":null,"closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"sub","after":"sub-read","closed":false,"got_closed":false,"got_open":false,"real":false},
+        {"kind":"main","after":null,"closed":false,"got_closed":false,"got_open":false,"real":false}
+      ],
+      "mention": [
+        {"kind":"side","after":null,"closed":false,"got_closed":false,"got_open":false,"real":false}
+      ]
+    }
+  }
+}

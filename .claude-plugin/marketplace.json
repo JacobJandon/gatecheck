@@ -1,0 +1,12 @@
+{
+  "name": "gatecheck",
+  "owner": { "name": "Gatecheck" },
+  "description": "One plugin, from this folder on your own machine: Gatecheck's hook on every tool call of Claude Code. Test mode only.",
+  "plugins": [
+    {
+      "name": "gatecheck",
+      "source": "./",
+      "description": "Gatecheck's hook on every tool call of Claude Code, under the project's gatecheck-hook-config.json and its map of folders. ONE WALL ONLY: a plugin cannot write permissions.deny, so the second wall is not here; gate/scripts/setup.ts writes both. Every tool call is refused in a project with no gatecheck-hook-config.json, and when the hook cannot start or does not answer in 20 seconds. Whoever disables the plugin takes the hook out. A file named with @ in a prompt reaches the model without the hook. Not a sandbox. Test mode only."
+    }
+  ]
+}

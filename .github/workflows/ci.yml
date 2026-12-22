@@ -1,0 +1,50 @@
+# Install, typecheck, every test (the page's test in Chromium), and the static analysis rules.
+# Each action is named by a full commit id; Dependabot (.github/dependabot.yml) proposes newer ones.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+# Named, because GitHub's shell for a step that names none goes on after a failure on the left of a "|": a failing
+# test, piped into tee, would read as a pass.
+defaults:
+  run:
+    shell: bash
+jobs:
+  test:
+    name: typecheck and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Chromium, the build playwright-core was made for
+        run: |
+          npx playwright-core install --with-deps chromium
+          echo "CHROMIUM_PATH=$(node --input-type=commonjs -e 'console.log(require("playwright-core").chromium.executablePath())')" >> "$GITHUB_ENV"
+      - name: every test, none skipped
+        run: |
+          npm test 2>&1 | tee test.log
+          grep -qE "^(ℹ|#) skipped 0$" test.log || { echo "a test was skipped: the page's test must run here"; exit 1; }
+  static-analysis:
+    name: static analysis (Semgrep, our own rules, metrics off)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: pipx install semgrep==1.187.0
+      - run: semgrep scan --config .semgrep/rules.yml --metrics=off --disable-version-check --error .

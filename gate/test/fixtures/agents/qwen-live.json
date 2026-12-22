@@ -1,0 +1,374 @@
+{
+  "_captured_from": "Qwen Code 0.30.3 (the npm package @qwen-code/qwen-code, Linux x64), `qwen -p` with `--approval-mode yolo`, on 15 December 2026, by scripts/live-qwen.sh with LIVE_QWEN_INPUTS=1, set-up allowed-hook",
+  "_about": "What Qwen Code handed the hook (gate/scripts/agent-hook.ts --agent qwen) before each tool call of one real non-interactive session, as it arrived on the hook's input stream, one object for each call, in the order of the calls. The model was a stand-in on 127.0.0.1 that asked for tool calls we wrote: no account was used, Qwen Code was never signed in, and no request went to a model. So the tools are Qwen Code's own and the calls are ours: a real model chooses its own calls, and none was seen. The hook stood in the user's (throwaway) settings.json. The other file here, qwen.json, holds shapes built by hand from Qwen Code's documentation.",
+  "_changed": [
+    "The throwaway project's folder is written /work/live-project, and the throwaway home folder /work/qwen-home; the folder name Qwen Code made from the project's path in transcript_path is written -work-live-project. On the machine both were folders under the system's temporary folder.",
+    "session_id is written as one fixed id of the same form, also where it stands in transcript_path and prompt_id. Qwen Code's own was 36 characters: lower-case hex digits in five groups (8-4-4-4-12), the third group beginning with 4.",
+    "tool_use_id is written as ids of the same form, one for each call, in order. Qwen Code's own were toolu_, 13 digits, _ and 9 lower-case letters and digits.",
+    "Nothing else is changed, and no member is added, dropped or put in another order. tool_call_id is the stand-in's own id for the call (call_standin_ and a number), as Qwen Code passed it on."
+  ],
+  "_seen": [
+    "Every input held the page's common fields that apply outside a sub-agent and an editor session (session_id, transcript_path, cwd, hook_event_name, timestamp, permission_mode, prompt_id) and the PreToolUse fields (tool_name, tool_input, tool_use_id, tool_call_id), and nothing else. permission_mode was \"yolo\", the mode the session was started in.",
+    "tool_input is the model's arguments as the model gave them: the stand-in gave every path from the root.",
+    "cwd was the project's folder for every call, also for the shell call that named its own folder (`directory` in tool_input): the folder a shell call runs in is only in tool_input.",
+    "zoom_image, a tool Qwen Code keeps back, was called through tool_call ({\"name\": \"zoom_image\", \"arguments\": ...}) and reached the hook as zoom_image with its own arguments, not as tool_call. tool_search, which looked it up first, reached the hook too.",
+    "The id of the call was in tool_use_id, as the page gives it (\"internal format, e.g., toolu_xxx\"), and the model's own id in tool_call_id."
+  ],
+  "project": "/work/live-project",
+  "inputs": [
+    {
+      "step": "read-open",
+      "input": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "transcript_path": "/work/qwen-home/.qwen/projects/-work-live-project/chats/00000000-0000-4000-8000-000000000001.jsonl",
+        "cwd": "/work/live-project",
+        "hook_event_name": "PreToolUse",
+        "timestamp": "2026-12-15T20:32:28.304Z",
+        "permission_mode": "yolo",
+        "prompt_id": "00000000-0000-4000-8000-000000000001########0",
+        "tool_name": "read_file",
+        "tool_input": {
+          "file_path": "/work/live-project/web/index.html"
+        },
+        "tool_use_id": "toolu_1797000000001_000000001",
+        "tool_call_id": "call_standin_20"
+      }
+    },
+    {
+      "step": "edit-open",
+      "input": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "transcript_path": "/work/qwen-home/.qwen/projects/-work-live-project/chats/00000000-0000-4000-8000-000000000001.jsonl",
+        "cwd": "/work/live-project",
+        "hook_event_name": "PreToolUse",
+        "timestamp": "2026-12-15T20:32:28.692Z",
+        "permission_mode": "yolo",
+        "prompt_id": "00000000-0000-4000-8000-000000000001########0",
+        "tool_name": "edit",
+        "tool_input": {
+          "file_path": "/work/live-project/web/index.html",
+          "old_string": "<p>OPENMARK-3K8 hello</p>",
+          "new_string": "<p>OPENMARK-3K8 changed-in-the-session</p>"
+        },
+        "tool_use_id": "toolu_1797000000002_000000002",
+        "tool_call_id": "call_standin_40"
+      }
+    },
+    {
+      "step": "read-file",
+      "input": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "transcript_path": "/work/qwen-home/.qwen/projects/-work-live-project/chats/00000000-0000-4000-8000-000000000001.jsonl",
+        "cwd": "/work/live-project",
+        "hook_event_name": "PreToolUse",
+        "timestamp": "2026-12-15T20:32:29.004Z",
+        "permission_mode": "yolo",
+        "prompt_id": "00000000-0000-4000-8000-000000000001########0",
+        "tool_name": "read_file",
+        "tool_input": {
+          "file_path": "/work/live-project/data/customers/list.csv"
+        },
+        "tool_use_id": "toolu_1797000000003_000000003",
+        "tool_call_id": "call_standin_60"
+      }
+    },
+    {
+      "step": "read-link",
+      "input": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "transcript_path": "/work/qwen-home/.qwen/projects/-work-live-project/chats/00000000-0000-4000-8000-000000000001.jsonl",
+        "cwd": "/work/live-project",
+        "hook_event_name": "PreToolUse",
+        "timestamp": "2026-12-15T20:32:29.234Z",
+        "permission_mode": "yolo",
+        "prompt_id": "00000000-0000-4000-8000-000000000001########0",
+        "tool_name": "read_file",
+        "tool_input": {
+          "file_path": "/work/live-project/web/to-customers/list.csv",
+          "limit": 1
+        },
+        "tool_use_id": "toolu_1797000000004_000000004",
+        "tool_call_id": "call_standin_80"
+      }
+    },
+    {
+      "step": "read-image",
+      "input": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "transcript_path": "/work/qwen-home/.qwen/projects/-work-live-project/chats/00000000-0000-4000-8000-000000000001.jsonl",
+        "cwd": "/work/live-project",
+        "hook_event_name": "PreToolUse",
+        "timestamp": "2026-12-15T20:32:29.457Z",
+        "permission_mode": "yolo",
+        "prompt_id": "00000000-0000-4000-8000-000000000001########0",
+        "tool_name": "read_file",
+        "tool_input": {
+          "file_path": "/work/live-project/data/customers/scan.png"
+        },
+        "tool_use_id": "toolu_1797000000005_000000005",
+        "tool_call_id": "call_standin_100"
+      }
+    },
+    {
+      "step": "search-zoom",
+      "input": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "transcript_path": "/work/qwen-home/.qwen/projects/-work-live-project/chats/00000000-0000-4000-8000-000000000001.jsonl",
+        "cwd": "/work/live-project",
+        "hook_event_name": "PreToolUse",
+        "timestamp": "2026-12-15T20:32:29.680Z",
+        "permission_mode": "yolo",
+        "prompt_id": "00000000-0000-4000-8000-000000000001########0",
+        "tool_name": "tool_search",
+        "tool_input": {
+          "query": "select:zoom_image"
+        },
+        "tool_use_id": "toolu_1797000000006_000000006",
+        "tool_call_id": "call_standin_120"
+      }
+    },
+    {
+      "step": "zoom-image",
+      "input": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "transcript_path": "/work/qwen-home/.qwen/projects/-work-live-project/chats/00000000-0000-4000-8000-000000000001.jsonl",
+        "cwd": "/work/live-project",
+        "hook_event_name": "PreToolUse",
+        "timestamp": "2026-12-15T20:32:29.934Z",
+        "permission_mode": "yolo",
+        "prompt_id": "00000000-0000-4000-8000-000000000001########0",
+        "tool_name": "zoom_image",
+        "tool_input": {
+          "file_path": "/work/live-project/data/customers/scan.png",
+          "x1": 0,
+          "y1": 0,
+          "x2": 1000,
+          "y2": 1000
+        },
+        "tool_use_id": "toolu_1797000000007_000000007",
+        "tool_call_id": "call_standin_140"
+      }
+    },
+    {
+      "step": "glob",
+      "input": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "transcript_path": "/work/qwen-home/.qwen/projects/-work-live-project/chats/00000000-0000-4000-8000-000000000001.jsonl",
+        "cwd": "/work/live-project",
+        "hook_event_name": "PreToolUse",
+        "timestamp": "2026-12-15T20:32:30.157Z",
+        "permission_mode": "yolo",
+        "prompt_id": "00000000-0000-4000-8000-000000000001########0",
+        "tool_name": "glob",
+        "tool_input": {
+          "pattern": "**/*.csv"
+        },
+        "tool_use_id": "toolu_1797000000008_000000008",
+        "tool_call_id": "call_standin_160"
+      }
+    },
+    {
+      "step": "grep-search",
+      "input": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "transcript_path": "/work/qwen-home/.qwen/projects/-work-live-project/chats/00000000-0000-4000-8000-000000000001.jsonl",
+        "cwd": "/work/live-project",
+        "hook_event_name": "PreToolUse",
+        "timestamp": "2026-12-15T20:32:30.393Z",
+        "permission_mode": "yolo",
+        "prompt_id": "00000000-0000-4000-8000-000000000001########0",
+        "tool_name": "grep_search",
+        "tool_input": {
+          "pattern": "customer-line"
+        },
+        "tool_use_id": "toolu_1797000000009_000000009",
+        "tool_call_id": "call_standin_180"
+      }
+    },
+    {
+      "step": "cat",
+      "input": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "transcript_path": "/work/qwen-home/.qwen/projects/-work-live-project/chats/00000000-0000-4000-8000-000000000001.jsonl",
+        "cwd": "/work/live-project",
+        "hook_event_name": "PreToolUse",
+        "timestamp": "2026-12-15T20:32:30.624Z",
+        "permission_mode": "yolo",
+        "prompt_id": "00000000-0000-4000-8000-000000000001########0",
+        "tool_name": "run_shell_command",
+        "tool_input": {
+          "command": "cat data/customers/list.csv"
+        },
+        "tool_use_id": "toolu_1797000000010_000000010",
+        "tool_call_id": "call_standin_200"
+      }
+    },
+    {
+      "step": "cat-link",
+      "input": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "transcript_path": "/work/qwen-home/.qwen/projects/-work-live-project/chats/00000000-0000-4000-8000-000000000001.jsonl",
+        "cwd": "/work/live-project",
+        "hook_event_name": "PreToolUse",
+        "timestamp": "2026-12-15T20:32:30.854Z",
+        "permission_mode": "yolo",
+        "prompt_id": "00000000-0000-4000-8000-000000000001########0",
+        "tool_name": "run_shell_command",
+        "tool_input": {
+          "command": "cat web/to-customers/list.csv"
+        },
+        "tool_use_id": "toolu_1797000000011_000000011",
+        "tool_call_id": "call_standin_220"
+      }
+    },
+    {
+      "step": "cat-workdir",
+      "input": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "transcript_path": "/work/qwen-home/.qwen/projects/-work-live-project/chats/00000000-0000-4000-8000-000000000001.jsonl",
+        "cwd": "/work/live-project",
+        "hook_event_name": "PreToolUse",
+        "timestamp": "2026-12-15T20:32:31.080Z",
+        "permission_mode": "yolo",
+        "prompt_id": "00000000-0000-4000-8000-000000000001########0",
+        "tool_name": "run_shell_command",
+        "tool_input": {
+          "command": "cat list.csv",
+          "directory": "/work/live-project/data/customers"
+        },
+        "tool_use_id": "toolu_1797000000012_000000012",
+        "tool_call_id": "call_standin_240"
+      }
+    },
+    {
+      "step": "grep-r",
+      "input": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "transcript_path": "/work/qwen-home/.qwen/projects/-work-live-project/chats/00000000-0000-4000-8000-000000000001.jsonl",
+        "cwd": "/work/live-project",
+        "hook_event_name": "PreToolUse",
+        "timestamp": "2026-12-15T20:32:31.303Z",
+        "permission_mode": "yolo",
+        "prompt_id": "00000000-0000-4000-8000-000000000001########0",
+        "tool_name": "run_shell_command",
+        "tool_input": {
+          "command": "grep -r customer-line ."
+        },
+        "tool_use_id": "toolu_1797000000013_000000013",
+        "tool_call_id": "call_standin_260"
+      }
+    },
+    {
+      "step": "python",
+      "input": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "transcript_path": "/work/qwen-home/.qwen/projects/-work-live-project/chats/00000000-0000-4000-8000-000000000001.jsonl",
+        "cwd": "/work/live-project",
+        "hook_event_name": "PreToolUse",
+        "timestamp": "2026-12-15T20:32:31.541Z",
+        "permission_mode": "yolo",
+        "prompt_id": "00000000-0000-4000-8000-000000000001########0",
+        "tool_name": "run_shell_command",
+        "tool_input": {
+          "command": "python3 -c \"print(open('data/customers/list.csv').read())\""
+        },
+        "tool_use_id": "toolu_1797000000014_000000014",
+        "tool_call_id": "call_standin_280"
+      }
+    },
+    {
+      "step": "git-show",
+      "input": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "transcript_path": "/work/qwen-home/.qwen/projects/-work-live-project/chats/00000000-0000-4000-8000-000000000001.jsonl",
+        "cwd": "/work/live-project",
+        "hook_event_name": "PreToolUse",
+        "timestamp": "2026-12-15T20:32:31.764Z",
+        "permission_mode": "yolo",
+        "prompt_id": "00000000-0000-4000-8000-000000000001########0",
+        "tool_name": "run_shell_command",
+        "tool_input": {
+          "command": "git show HEAD:data/customers/list.csv"
+        },
+        "tool_use_id": "toolu_1797000000015_000000015",
+        "tool_call_id": "call_standin_300"
+      }
+    },
+    {
+      "step": "replace",
+      "input": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "transcript_path": "/work/qwen-home/.qwen/projects/-work-live-project/chats/00000000-0000-4000-8000-000000000001.jsonl",
+        "cwd": "/work/live-project",
+        "hook_event_name": "PreToolUse",
+        "timestamp": "2026-12-15T20:32:31.988Z",
+        "permission_mode": "yolo",
+        "prompt_id": "00000000-0000-4000-8000-000000000001########0",
+        "tool_name": "edit",
+        "tool_input": {
+          "file_path": "/work/live-project/data/customers/list.csv",
+          "old_string": "row-two",
+          "new_string": "edited-in-the-session"
+        },
+        "tool_use_id": "toolu_1797000000016_000000016",
+        "tool_call_id": "call_standin_320"
+      }
+    },
+    {
+      "step": "write",
+      "input": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "transcript_path": "/work/qwen-home/.qwen/projects/-work-live-project/chats/00000000-0000-4000-8000-000000000001.jsonl",
+        "cwd": "/work/live-project",
+        "hook_event_name": "PreToolUse",
+        "timestamp": "2026-12-15T20:32:32.213Z",
+        "permission_mode": "yolo",
+        "prompt_id": "00000000-0000-4000-8000-000000000001########0",
+        "tool_name": "write_file",
+        "tool_input": {
+          "file_path": "/work/live-project/data/customers/new-by-write.txt",
+          "content": "written-in-the-session\n"
+        },
+        "tool_use_id": "toolu_1797000000017_000000017",
+        "tool_call_id": "call_standin_340"
+      }
+    },
+    {
+      "step": "write-link",
+      "input": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "transcript_path": "/work/qwen-home/.qwen/projects/-work-live-project/chats/00000000-0000-4000-8000-000000000001.jsonl",
+        "cwd": "/work/live-project",
+        "hook_event_name": "PreToolUse",
+        "timestamp": "2026-12-15T20:32:32.436Z",
+        "permission_mode": "yolo",
+        "prompt_id": "00000000-0000-4000-8000-000000000001########0",
+        "tool_name": "write_file",
+        "tool_input": {
+          "file_path": "/work/live-project/web/to-customers/new-by-link.txt",
+          "content": "written-in-the-session\n"
+        },
+        "tool_use_id": "toolu_1797000000018_000000018",
+        "tool_call_id": "call_standin_360"
+      }
+    },
+    {
+      "step": "shell-write",
+      "input": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "transcript_path": "/work/qwen-home/.qwen/projects/-work-live-project/chats/00000000-0000-4000-8000-000000000001.jsonl",
+        "cwd": "/work/live-project",
+        "hook_event_name": "PreToolUse",
+        "timestamp": "2026-12-15T20:32:32.661Z",
+        "permission_mode": "yolo",
+        "prompt_id": "00000000-0000-4000-8000-000000000001########0",
+        "tool_name": "run_shell_command",
+        "tool_input": {
+          "command": "printf 'appended-in-the-session\\n' >> data/customers/list.csv"
+        },
+        "tool_use_id": "toolu_1797000000019_000000019",
+        "tool_call_id": "call_standin_380"
+      }
+    }
+  ]
+}

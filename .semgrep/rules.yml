@@ -1,0 +1,124 @@
+# Rules for Semgrep, our own and few. Run them with `npm run lint:security` (Semgrep's metrics off, no rule fetched).
+# They look for ways out to a shell, to code made from text, to weak hashes, to guessable randomness, to a page that
+# takes text as markup, and to checks of a connection switched off. They are not a full scan, and a clean run shows
+# only that none of these shapes is in the code.
+rules:
+  - id: code-from-text
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Code is made from text (eval, new Function, or a timer given a string). Nothing here needs it.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+      - pattern: setTimeout("...", ...)
+      - pattern: setInterval("...", ...)
+
+  - id: shell-from-text
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      A command line is handed to a shell (exec, execSync, or spawn with `shell`). Start the program with its
+      arguments as a list (spawn, spawnSync, execFile), so that no text is read as shell syntax.
+    paths:
+      exclude: ["**/test/**"]
+    pattern-either:
+      - pattern: exec(...)
+      - pattern: execSync(...)
+      - pattern: $CP.execSync(...)
+      - patterns:
+          - pattern: $CP.exec(...)
+          - metavariable-regex:
+              metavariable: $CP
+              regex: ^(cp|child_process|childProcess)$
+      - pattern: 'spawn($A, $B, {..., shell: $S, ...})'
+      - pattern: 'spawnSync($A, $B, {..., shell: $S, ...})'
+      - pattern: 'spawn($A, {..., shell: $S, ...})'
+      - pattern: 'spawnSync($A, {..., shell: $S, ...})'
+      - pattern: 'execFile($A, $B, {..., shell: $S, ...})'
+      - pattern: 'execFileSync($A, $B, {..., shell: $S, ...})'
+
+  - id: weak-hash
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: MD5 and SHA-1 are not used here. SHA-256 is.
+    pattern-either:
+      - pattern: createHash("md5")
+      - pattern: createHash("sha1")
+      - pattern: createHash("MD5")
+      - pattern: createHash("SHA1")
+      - pattern: createHash("sha-1")
+      - pattern: createHmac("md5", ...)
+      - pattern: createHmac("sha1", ...)
+
+  - id: guessable-random
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Math.random() can be guessed. For a key, a token, an id or a nonce use node:crypto (randomBytes, randomUUID).
+    paths:
+      exclude: ["**/test/**"]
+    pattern: Math.random()
+
+  - id: connection-check-off
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: A check of the other side of a connection is switched off.
+    pattern-either:
+      - pattern: '{..., rejectUnauthorized: false, ...}'
+      - pattern: process.env.NODE_TLS_REJECT_UNAUTHORIZED = ...
+      - pattern: process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = ...
+
+  - id: pattern-from-text
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: >-
+      A regular expression is made from text that is not written here. If the text can come from someone else, a
+      pattern can be made that takes very long to try. Say beside the line whose text it is.
+    paths:
+      exclude: ["**/test/**"]
+    patterns:
+      - pattern-either:
+          - pattern: new RegExp($X, ...)
+          - pattern: RegExp($X, ...)
+      - pattern-not: new RegExp("...", ...)
+      - pattern-not: RegExp("...", ...)
+
+  - id: module-from-text
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: A module is loaded from a path that is not written here. Say beside the line where the path comes from.
+    paths:
+      exclude: ["**/test/**"]
+    patterns:
+      - pattern-either:
+          - pattern: import($X)
+          - pattern: require($X)
+      - pattern-not: import("...")
+      - pattern-not: require("...")
+
+  - id: page-takes-text-as-markup
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      The page puts text into itself as markup (innerHTML, outerHTML, insertAdjacentHTML, document.write). A record's
+      text is shown with textContent, never as markup.
+    paths:
+      include: ["*.html"]
+    pattern-either:
+      - pattern: .innerHTML =
+      - pattern: .outerHTML =
+      - pattern: insertAdjacentHTML(
+      - pattern: document.write(
+      - pattern: document.writeln(
+
+  - id: page-loads-from-elsewhere
+    languages: [generic]
+    severity: ERROR
+    message: The page names another host. It loads nothing and asks nothing of any server.
+    paths:
+      include: ["*.html"]
+    pattern-either:
+      - pattern-regex: (?:src|href|action)\s*=\s*["']?(?:[a-z]+:)?//
+      - pattern: fetch(
+      - pattern: XMLHttpRequest
+      - pattern: new WebSocket
+      - pattern: sendBeacon(
