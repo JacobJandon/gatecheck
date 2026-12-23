@@ -79,6 +79,7 @@ node gatecheck.mjs try</code>
   <div><dt>“No AI on our code.”</dt><dd>The AI tool may not read or change anything there.<code class="cmd" tabindex="0">node gatecheck.mjs setup ~/shop <span class="flag">--start closed</span></code></dd></div>
   <div><dt>“Ask us first.”</dt><dd>Everything is stopped until the owner's approval is written down.<code class="cmd" tabindex="0">node gatecheck.mjs setup ~/shop <span class="flag">--start ask</span></code></dd></div>
   <div><dt>“Yes, but only this.”</dt><dd>The folders the owner named are open. The rest is closed.<code class="cmd" tabindex="0">node gatecheck.mjs setup ~/shop <span class="flag">--open src:change</span></code></dd></div>
+  <div><dt>Read, but not write</dt><dd>The AI tool may read, explain and review. A person writes every line. Tests and scripts run only if you list them, and what those write is not held. Is the code your own? On Linux <a href="https://github.com/JacobJandon/gatecheck/blob/main/docs/read-not-write.md">a few lines of Claude Code's own settings</a> hold this too, and the tests run.<code class="cmd" tabindex="0">node gatecheck.mjs setup ~/shop <span class="flag">--start read --run "npm test"</span></code></dd></div>
   <div><dt>Your own project</dt><dd>Closes <code>.env</code> files, keys and tokens. Everything else stays open.<code class="cmd" tabindex="0">node gatecheck.mjs setup ~/shop <span class="flag">--secrets</span></code></dd></div>
 </dl>
 </section>
@@ -92,6 +93,14 @@ which AI tools work in our code, and what may they open there?
 Our rule is simple: no AI without our yes. Please tell me before one opens our code, and keep our .env files, keys and tokens closed to it.
 
 Gatecheck does that on your machine: https://github.com/JacobJandon/gatecheck. It is new and in test mode, so read its limits first. If you have another way, tell me which.
+
+Thank you</code>
+<p><b>You want no AI at all?</b> Then send this one. Nothing here asks you to allow any.</p>
+<code class="cmd say" tabindex="0" data-copy>Hello,
+
+our rule is short: no AI on our code. That includes the coding assistant in your editor or your terminal.
+
+How do you keep it out? Gatecheck closes our whole project to an AI tool, with one command on your machine: https://github.com/JacobJandon/gatecheck. A test that comes with it counts how many ways the tool still gets in: please send me its last line. It is new and in test mode, so read its limits first. If you have another way, tell me which.
 
 Thank you</code>
 <p>Three questions for when they answer:</p>
@@ -118,6 +127,7 @@ Thank you</code>
   <li><h3>It is not a sandbox.</h3><p>A program the AI tool starts can open a file by itself. For Claude Code on Linux you can add <code>--programs</code> against that. It stops some ordinary work too, for example databases and Docker.</p></li>
   <li><h3>You can take it out.</h3><p>Whoever edits the project's settings can remove it.</p></li>
   <li><h3>It reads the text of a command.</h3><p>Text can be got past. The ways we know are on <a href="https://github.com/JacobJandon/gatecheck/blob/main/docs/what-does-not-work-yet.md">the page of what does not work yet</a>.</p></li>
+  <li><h3>It is not the only way.</h3><p>On Linux, Claude Code's own rules and sandbox can be set to hold the same twelve ways. Our set-up writes and checks it for you, and whoever owns the code can see it.</p></li>
   <li><h3>It cannot prove that no other AI was used.</h3></li>
   <li><h3>It holds Claude Code best.</h3><p>Codex, Gemini CLI, Qwen Code and OpenCode have one wall where Claude Code has two. Windows is not supported, and a Mac has not been tried.</p></li>
   <li><h3>Nobody outside has checked it.</h3><p>Only its two makers have used it. Customers: 0. Clients who have accepted a record: 0.</p></li>
