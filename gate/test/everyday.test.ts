@@ -330,7 +330,8 @@ test("AT THE EVERYDAY LEVEL what a developer runs every day runs, and STARTED IN
   if (present("make")) assert.ok(p.run("make").out.includes("MAKE-RAN"));
   // The same list at the strict level: the count is what it is; it must not be zero, or the level adds nothing.
   assert.ok(strictRefused >= 6, `strict refused ${strictRefused} of ${EVERYDAY.length}`);
-  for (const command of ["npm test", "node src/a.js", "python3 src/tool.py", "make", "git status", "git add src/a.js && git commit -q -m everyday"]) assert.notEqual(p.sh(command), null, `strict lets ${command} through`);
+  for (const command of ["npm test", "node src/a.js", "python3 src/tool.py", "make", "git show HEAD", "git add src/a.js && git commit -q -m everyday"]) assert.notEqual(p.sh(command), null, `strict lets ${command} through`);
+  assert.equal(p.sh("git status"), null, "names alone: let through at the strict level too (test/git-whole.test.ts)");
 });
 
 test("EXCLUSIONS THE HOOK READS: grep --exclude and --exclude-dir, rg -g '!NAME', tar --exclude and git's ':(exclude)NAME' let a search over a folder with secret files through; STARTED IN BASH each prints no secret; one name left out of the exclusions and it is refused", (t) => {

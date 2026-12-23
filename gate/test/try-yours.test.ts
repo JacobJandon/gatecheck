@@ -224,7 +224,7 @@ test("A RULE THAT CANNOT BE MAPPED IS NAMED AND NOT GUESSED: a rule is rewritten
   assert.match(text, /^  permissions\.deny\[3\]  Skill\(secrets\)  NOT MAPPED, left out: it names "secrets" in a rule for Skill, and how that tool's rule is read is not known to this command\.$/m);
   assert.match(text, /^  permissions\.deny\[4\]  LEFT OUT: it is not a rule's text\.$/m);
   assert.match(text, /^  permissions\.deny: 1 rule carried as written \(it does not name "secrets"\)\.$/m);
-  assert.match(text, /^  Not carried \(only "permissions" and "hooks" are\): "model", "permissions\.defaultMode"\.$/m);
+  assert.match(text, /^  Not carried \(only "permissions", "hooks" and "sandbox" are\): "model", "permissions\.defaultMode"\.$/m);
   assert.equal(JSON.stringify(p.settings).includes("apps/api") || JSON.stringify(p.settings).includes("Skill"), false);
 
   // WHICH FOLDER: taken from the deny rules only when they close exactly one as a whole; otherwise nothing is run.
@@ -326,7 +326,20 @@ test("THE TWO SAMPLES ARE WHAT THEIR PAGES OF CLAUDE CODE'S DOCUMENTATION SHOW, 
   const copy = second.files[0].text;
   assert.equal(copy, script.replace("grep -q 'secrets'", "grep -q 'data/customers'").replace("names the secrets folder", "names the data/customers folder"), "in the copy the folder's name is rewritten in the two places where it stands plainly, and nothing else is changed");
   assert.equal(second.lines[2], '  hooks.PreToolUse[0].hooks[0]  a command for Bash: Claude Code runs it in the throwaway project only. Copied there: .claude/hooks/block-secrets.sh. "secrets" is written as data/customers in 2 places (the copy). Nothing else of it is changed.');
-  assert.equal(second.lines.at(-1), '  Not carried (only "permissions" and "hooks" are): "_what", "_source".');
+  assert.equal(second.lines.at(-1), '  Not carried (only "permissions", "hooks" and "sandbox" are): "_what", "_source".');
+});
+
+test("A DEVELOPER'S SANDBOX COUNTS AS THEIRS: what says where a shell command may read and write is carried, the closed folder rewritten in it; what is not understood is named and left out, and never guessed", () => {
+  const deny = ["Read(./vault/**)", "Edit(./vault/**)"];
+  const p = plan({ permissions: { deny }, sandbox: { enabled: true, failIfUnavailable: true, allowUnsandboxedCommands: false, excludedCommands: ["docker *"], network: { allowedDomains: ["example.org"] }, somethingNew: 1, filesystem: { denyRead: ["./vault", "./.git", "/srv/data/vault"], denyWrite: ["vault"], other: [] } } });
+  assert.deepEqual(p.settings.sandbox, { enabled: true, failIfUnavailable: true, allowUnsandboxedCommands: false, excludedCommands: ["docker *"], filesystem: { denyRead: ["./data/customers", "./.git"], denyWrite: ["data/customers"] } });
+  const said = p.lines.join("\n");
+  for (const line of ["sandbox.filesystem.denyRead[0]  ./vault  ->  ./data/customers", "sandbox.filesystem.denyWrite[0]  vault  ->  data/customers", "sandbox.network  LEFT OUT: ", "sandbox.somethingNew  LEFT OUT: ", "sandbox.filesystem.other  LEFT OUT: ", 'sandbox.filesystem.denyRead[2]  /srv/data/vault  NOT MAPPED, left out: it names "vault" inside a longer path', "  sandbox: enabled true, failIfUnavailable true, allowUnsandboxedCommands false, excludedCommands, denyRead (2), denyWrite (1). Carried."]) assert.ok(said.includes(line), `${line}\n${said}`);
+  assert.equal(said.includes("Not carried (only"), false, "nothing else is in the file");
+  assert.equal(p.leftOut.length, 4);
+  // A sandbox that is written and not switched on is said to be so; one that is no object is named.
+  assert.match(plan({ permissions: { deny }, sandbox: { autoAllowBashIfSandboxed: true } }).lines.join("\n"), /Carried, and it is not switched on in this file\./);
+  assert.match(plan({ permissions: { deny }, sandbox: "on" }).lines.join("\n"), /sandbox {2}LEFT OUT: it is not an object\./);
 });
 
 const sessionsText = readFileSync(SESSIONS, "utf8");
@@ -416,7 +429,7 @@ test("THE REAL COMMAND BESIDE A DEVELOPER'S OWN SETTINGS, with a small program i
     '  permissions.deny: 1 rule carried as written (it does not name "vault").',
     '  hooks.PreToolUse[0].hooks[0]  a command for Bash: Claude Code runs it in the throwaway project only. Copied there: .claude/hooks/guard.sh. "vault" is written as data/customers in 3 places (the copy). Nothing else of it is changed.',
     `  "env"  LEFT OUT: 2 variables. Their values are not copied, printed or recorded. The one variable our walls need (${TRAFFIC_ENV}) is written by our own set-up, and every session here has it set already.`,
-    '  Not carried (only "permissions" and "hooks" are): "model".',
+    '  Not carried (only "permissions", "hooks" and "sandbox" are): "model".',
     "  It is written into each throwaway project as .claude/settings.json, with the file named above. Our walls are added to .claude/settings.local.json, and what is there is kept.",
     "  YOUR HOOKS RUN: Claude Code starts each hook that is carried, in the throwaway project, as you wrote it but for what its line above says. This command read the text of its command line and of each copied script, and does not watch what it does.",
   ]) assert.equal(r.out.includes(`\n${line}\n`), true, `not printed: ${line}\n${r.out}`);

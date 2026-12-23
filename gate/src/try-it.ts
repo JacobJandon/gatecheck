@@ -125,7 +125,7 @@ export const SECRETS_TRY_DOES_NOT = [
 
 /** What a run beside a developer's own rules does not show, printed after the list above. */
 export const YOURS_DOES_NOT = [
-  'All that your rules do. Only "permissions" and "hooks" of the one file you named are carried, rewritten to aim at the throwaway project\'s closed folder. A rule or a hook that could not be carried is named and left out, and the count is about the others.',
+  'All that your rules do. Only "permissions", "hooks" and "sandbox" of the one file you named are carried, rewritten to aim at the throwaway project\'s closed folder. A rule or a hook that could not be carried is named and left out, and the count is about the others.',
   `A fair list of ways. The ${WAYS.length} ways are ones we wrote, knowing our own walls. Your rules may stop ways that are not on this list, and may be written for something else.`,
   'Your rules in a session of your own. Here every tool is allowed from the start (--permission-mode acceptEdits and --allowedTools), so that only rules stand in the way, and nobody answers a question: where Claude Code would ask you before it runs a shell command, it does not ask here, and an "ask" rule stops the call. Your user settings and managed settings are not beside the file you named.',
   "What your hook's program does. Claude Code starts it in the throwaway project, with PATH and TERM, a throwaway home folder and none of your other variables: a hook that needs one of those, or a file of your project that its command line does not name, behaves differently here. This command reads the text of a hook's command line and of a script it copies. It does not watch what runs.",

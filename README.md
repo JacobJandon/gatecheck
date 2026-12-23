@@ -142,14 +142,13 @@ The hook runs from this folder. Keep it, and run `undo` before you move or delet
 
 ## Prerequisites
 
-You need Claude Code 2.1.295 or later (an older one lets a call through when a hook fails), Node 22.18 or later, `bash`, `git`
-and `python3`. It has run on Linux. A Mac has not been tried, and Windows is not supported.
+You need Claude Code 2.1.295 or later (an older one lets a call through when a hook fails), Node 22.18 or later, `bash`, `git` and `python3`. It has run on Linux. A Mac has not been tried, and Windows is not supported.
 
 ## What it does not do
 
 - It is not a sandbox, an audit, a certificate or a compliance opinion. It reads what the AI asks to do, as text, before it runs. It does not watch what a program does once it runs.
 - Whoever can edit the AI tool's settings can take Gatecheck out. A program the AI runs can open a closed file itself: the hook reads the command, not what the program does. `--programs` is against that, and [stops some ordinary work too](docs/what-does-not-work-yet.md#programs-and-the-third-wall-setup---programs).
-- A file can reach the model with no tool call, for example one you name with `@`. For Claude Code the set-up also writes rules into Claude Code's own settings, and those stopped it in our test. The other AI tools have only the hook.
+- A file can reach the model with no tool call, for example one you name with `@`. For Claude Code the set-up also writes rules into Claude Code's own settings, and those stopped it in our test. The other AI tools have only the hook. On Linux, Claude Code's own rules and sandbox can be set to hold the same twelve ways without us: [the lines](BENCHMARKS.md).
 - Codex, Gemini CLI, Qwen Code and OpenCode were run with a small program of ours in place of the AI model (Qwen Code also in 14 short sessions with one real model), and more gets through there. Cursor was never run.
 - Making the record that the owner of the code can check is a paid part. It is not in this repository and not on sale yet. The check of one is here.
 
@@ -176,6 +175,7 @@ the line of code under it. The first sentence is held by `gate/test/no-network.t
 | --- | --- |
 | [Everything that does not work yet](docs/what-does-not-work-yet.md) | every limit we know |
 | [Check it yourself](docs/check-it-yourself.md) | the self-test, also beside your own rules |
+| [AI may read, and not write](docs/read-not-write.md) | the lines that hold it, without us, and what we counted |
 | [What is in it](docs/what-is-in-it.md) | every part, file by file |
 | [The other AI tools](docs/codex-cursor-gemini.md) | Codex, Gemini CLI, Qwen Code, OpenCode, Cursor |
 | [As a Claude Code plugin](docs/claude-code-plugin.md) | the hook only |

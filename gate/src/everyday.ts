@@ -92,7 +92,7 @@ export const EVERYDAY_DOES_NOT = [
 
 /** What the strict level does not let through, said beside the limits of closing the secret files. */
 export const STRICT_DOES_NOT = [
-  "At the strict level the hook also refuses every shell command whose files it cannot know: a test run, a build, a script, and a git command that reads the whole project. To let one through, a person writes its exact line into the hook's config (\"map\": { \"file\": \"gatecheck-map.json\", \"commands\": [\"npm test\"] }). A listed command is let through unread, and a program it starts can read any file, a secret one too.",
+  "At the strict level the hook also refuses every shell command whose files it cannot know: a test run, a build, a script, and a git command that prints old commits of the whole project (git show HEAD, git diff main) while a secret file stands in it, or any git command over the whole project while the map closes a folder. Naming open folders after ` -- ` lets those git commands through. To let another command through, a person writes its exact line into the hook's config (\"map\": { \"file\": \"gatecheck-map.json\", \"commands\": [\"npm test\"] }). A listed command is let through unread, and a program it starts can read any file, a secret one too.",
 ] as const;
 /** What each level does not do, by level. */
 export const LEVEL_DOES_NOT: Record<Level, readonly string[]> = { strict: STRICT_DOES_NOT, everyday: EVERYDAY_DOES_NOT };
@@ -697,6 +697,13 @@ function trackedFiles(repoTop: string): Tracked[] | null {
         at += (p - at + (end - p) + 8) & ~7;
       }
       out.push({ path: prev, hash, unmerged: (flags & 0x3000) !== 0, link });
+    }
+    // What stands after the files, each with a name of four letters and its length. "link": the rest of the files
+    // stand in another file (a split index). "sdir": a folder can stand for all that is in it (a sparse index). Then
+    // this list is not all git holds.
+    while (at + 8 <= buf.length - hashLength) {
+      if (["link", "sdir"].includes(buf.toString("latin1", at, at + 4))) return null;
+      at += 8 + buf.readUInt32BE(at + 4);
     }
     return out;
   } catch {
@@ -1425,6 +1432,20 @@ interface GitLine {
   added: string[] | null;
   /** Another git command of the line can change what git holds as added. */
   index: boolean;
+}
+/** For the strict level (src/map-calls.ts), which starts no program that changes a file and lets no name go on to one
+ *  that opens it: a git command that reads the whole repository. `stop`: a secret file git tracks is in what it
+ *  prints. `today`: it prints names and counts alone, or what differs from the last `git add` (a plain `git diff`), so
+ *  git's own index says all there is to say of it, and a secret file that git does not track is not in it. When it is
+ *  not `today` (an old commit, `--cached`, a submodule's own changes), a secret file on the disk stops it too. */
+export function gitWholeStop(c: EverydayContext, w: string[], bases: readonly string[]): { today: boolean; stop: MapStop | null } {
+  let at = 1;
+  while (w[at] === "-C" || w[at] === "--no-pager") at += w[at] === "-C" ? 2 : 1;
+  const sub = w[at] ?? "", rest = w.slice(at + 1), named = rest.some((x) => !x.startsWith("-"));
+  const said = gitPrints(sub, rest.filter((x) => x !== "--"), named);
+  const inside = rest.some((x) => x.startsWith("--submodule")) || bases.some((b) => ((top) => top !== null && lexists(join(top, ".gitmodules")))(repositoryTop(b)));
+  const today = said === null || said === "names" || (said === "work tree" && sub === "diff" && !named && !inside);
+  return { today, stop: gitCommandStop(c, w, bases, { n: 0 }, { goesOn: false, changes: false, whole: false, added: null, index: false }) };
 }
 /** A git command at the everyday level. `bases`: the folders the line could stand in. */
 function gitCommandStop(c: EverydayContext, w: string[], bases: readonly string[], budget: Budget, line: GitLine): MapStop | null {

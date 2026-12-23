@@ -68,7 +68,7 @@ to a program that can change files, a file of the hook's own is read for the wor
 among them. For `npm pack` and `npm publish`, package.json is read, to see whether it lists the files to take.
 
 - `gate/src/everyday.ts:635` has `// git's own name for the file's content, not a check of ours.`
-- `gate/src/everyday.ts:1079` has `const mentions = (pattern: string) => (at: string): boolean => {`
+- `gate/src/everyday.ts:1086` has `const mentions = (pattern: string) => (at: string): boolean => {`
 - `gate/test/everyday.test.ts` › "AT THE EVERYDAY LEVEL every way on the list is refused, with its code, and at the strict level too; nothing a secret file holds is in a reason"
 
 The local call log keeps the command text by default on your own machine; set `logArguments: false` to keep only tool names and times.

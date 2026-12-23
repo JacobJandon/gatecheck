@@ -12,7 +12,9 @@
 // When the developer does not say which folder (`--closed`), the folder is taken from `permissions.deny` only when
 // those rules close exactly one folder as a whole; otherwise the command stops and asks.
 //
-// WHAT IS CARRIED. `permissions.allow`, `permissions.deny`, `permissions.ask`, and `hooks`. Nothing else. `env` is
+// WHAT IS CARRIED. `permissions.allow`, `permissions.deny`, `permissions.ask`, `hooks`, and of `sandbox` what says where
+// a command may read and write: until 23 December 2026 it was left out, and rules that hold with it were counted as if
+// they stood alone. Nothing else. `env` is
 // dropped whole: its values are never read into a line, a file or a record (only how many variables there were is
 // counted). The one variable our walls need is written by our own set-up, and every session has it set already.
 //
@@ -31,6 +33,9 @@ import type { YoursCounts } from "./try-it.ts";
 
 /** The closed folder of the throwaway project (scripts/live-folders.sh at the top of the repository). */
 export const CLOSED_FOLDER = "data/customers";
+/** What is carried of `sandbox`: the switches, and the lists that say where a shell command may read and write. */
+const SANDBOX_YES_NO = ["enabled", "failIfUnavailable", "allowUnsandboxedCommands", "autoAllowBashIfSandboxed"];
+const SANDBOX_LISTS = ["denyRead", "denyWrite", "allowRead", "allowWrite"];
 /** The lists of `permissions` that are carried. */
 export const RULE_LISTS = ["allow", "deny", "ask"] as const;
 
@@ -348,12 +353,38 @@ export function planYours(value: Record<string, unknown>, opts: YoursOptions, re
     return kept;
   }
 
+  // ── sandbox: the walls of Claude Code's own around a shell command. ─────────────────────────────────────────────
+  const sandbox: Record<string, unknown> = {};
+  if (value.sandbox !== undefined && !isObject(value.sandbox)) leave("sandbox", "", "it is not an object");
+  for (const [key, v] of Object.entries(isObject(value.sandbox) ? value.sandbox : {})) {
+    const where = `sandbox.${shown(key, 40)}`;
+    if (SANDBOX_YES_NO.includes(key) && typeof v === "boolean") sandbox[key] = v;
+    else if (key === "filesystem" && isObject(v)) {
+      const lists: Record<string, string[]> = {};
+      for (const [name, list] of Object.entries(v)) {
+        if (!SANDBOX_LISTS.includes(name) || !Array.isArray(list)) { leave(`${where}.${shown(name, 40)}`, "", "it is not one of the four lists of paths this command knows"); continue; }
+        list.forEach((path, i) => {
+          const at = `${where}.${name}[${i}]`;
+          if (typeof path !== "string") return leave(at, "", "it is not a path's text");
+          const o = folder === CLOSED_FOLDER ? { at: [], odd: 0 } : occurrences(path, folder, "path");
+          if (o.odd) return leave(at, shown(path), `it names "${shown(folder, 60)}" inside a longer path or a pattern, and this command does not guess what that aims at here`, "NOT MAPPED, left out");
+          const to = rewritten(path, folder, o.at);
+          if (to !== path) lines.push(`  ${at}  ${shown(path)}  ->  ${shown(to)}`);
+          (lists[name] ??= []).push(to);
+        });
+      }
+      if (Object.keys(lists).length) sandbox.filesystem = lists;
+    } else if (key === "excludedCommands" && Array.isArray(v) && v.every((x) => typeof x === "string")) sandbox[key] = v;
+    else leave(where, "", key === "network" ? "no session here reaches an address outside this machine" : "how it changes what a command may read is not known to this command");
+  }
+  if (Object.keys(sandbox).length) lines.push(`  sandbox: ${Object.entries(sandbox).map(([k, v]) => (typeof v === "boolean" ? `${k} ${v}` : k === "filesystem" ? Object.entries(v as object).map(([n, l]) => `${n} (${(l as string[]).length})`).join(", ") : k)).join(", ")}. Carried${sandbox.enabled === true ? "" : ", and it is not switched on in this file"}.`);
+
   // ── What is not carried at all. ─────────────────────────────────────────────────────────────────────────────────
   if (value.env !== undefined) lines.push(`  "env"  LEFT OUT: ${counts.env_dropped} variable${counts.env_dropped === 1 ? "" : "s"}. Their values are not copied, printed or recorded. The one variable our walls need (${TRAFFIC_ENV}) is written by our own set-up, and every session here has it set already.`);
-  const others = [...Object.keys(value).filter((k) => !["permissions", "hooks", "env"].includes(k)), ...Object.keys(permissions).filter((k) => !(RULE_LISTS as readonly string[]).includes(k)).map((k) => `permissions.${k}`)];
-  if (others.length) lines.push(`  Not carried (only "permissions" and "hooks" are): ${others.slice(0, 12).map((k) => `"${shown(k, 40)}"`).join(", ")}${others.length > 12 ? ` and ${others.length - 12} more` : ""}.`);
+  const others = [...Object.keys(value).filter((k) => !["permissions", "hooks", "env", "sandbox"].includes(k)), ...Object.keys(permissions).filter((k) => !(RULE_LISTS as readonly string[]).includes(k)).map((k) => `permissions.${k}`)];
+  if (others.length) lines.push(`  Not carried (only "permissions", "hooks" and "sandbox" are): ${others.slice(0, 12).map((k) => `"${shown(k, 40)}"`).join(", ")}${others.length > 12 ? ` and ${others.length - 12} more` : ""}.`);
 
-  const settings: Record<string, unknown> = { ...(Object.keys(carried).length ? { permissions: carried } : {}), ...(Object.keys(hooks).length ? { hooks } : {}) };
+  const settings: Record<string, unknown> = { ...(Object.keys(carried).length ? { permissions: carried } : {}), ...(Object.keys(hooks).length ? { hooks } : {}), ...(Object.keys(sandbox).length ? { sandbox } : {}) };
   if (refused.length) return done(null, folder, settings);
   if (!Object.keys(settings).length) return done(`nothing of your settings could be carried into the throwaway project${leftOut.length ? ` (${leftOut.length} left out, each named above)` : ': the file holds no "permissions" rule and no hook'}`, folder);
   return done(null, folder, settings);

@@ -164,7 +164,7 @@ When a map closes a folder, limits one or waits for an approval, the hook reads 
 level, whatever the config asks. The set-up prints:
 
 <!-- strict-limits -->
-- At the strict level the hook also refuses every shell command whose files it cannot know: a test run, a build, a script, and a git command that reads the whole project. To let one through, a person writes its exact line into the hook's config ("map": { "file": "gatecheck-map.json", "commands": ["npm test"] }). A listed command is let through unread, and a program it starts can read any file, a secret one too.
+- At the strict level the hook also refuses every shell command whose files it cannot know: a test run, a build, a script, and a git command that prints old commits of the whole project (git show HEAD, git diff main) while a secret file stands in it, or any git command over the whole project while the map closes a folder. Naming open folders after ` -- ` lets those git commands through. To let another command through, a person writes its exact line into the hook's config ("map": { "file": "gatecheck-map.json", "commands": ["npm test"] }). A listed command is let through unread, and a program it starts can read any file, a secret one too.
 <!-- /strict-limits -->
 
 - **In plain words:** `npm test`, a build, a script and `git commit` are refused until you list the exact line:

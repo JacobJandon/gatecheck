@@ -37,7 +37,9 @@
 //     every file it names is open; it searches no folder with a closed part under it; and it follows no links while
 //     it searches (`grep -R`, `rg -L`, `find -L`). git is let through for status, log, diff, show, blame, ls-files
 //     and rev-parse; where one of those can print files or their names, it must be limited to open paths written
-//     after ` -- `, or the whole repository must be open. `rev:path` is read as that path. Anything else is refused
+//     after ` -- `, or the whole repository must be open. A secret file that git does not track closes no part of it
+//     for a command that prints names, or today's changes (`git status`, a plain `git diff`): git's own list of its
+//     files is read for that (`gitWholeStop`). `rev:path` is read as that path. Anything else is refused
 //     as `not_known`, with ONE way out: the hook's config can list exact command lines the developer allows
 //     (`commands`). A listed command is let through unread, and a program it starts can read any folder.
 //   Tools that start an agent (Task, Agent): let through. The calls that agent makes come to the hook themselves.
@@ -66,7 +68,7 @@ import { ANSWER_WORDS, DEPENDENCIES, MAP_CODE_WORDS, MAP_FILE, answerFor, mapFin
 import { CLOSERS, OPENERS, notReadOnly } from "./read-only.ts";
 import { approvalStop } from "./repository.ts";
 import { shellParts, shellWords, type ShellPart } from "./shell.ts";
-import { EVERYDAY_NOT_NOW, everydayChangeStop, everydayHolds, everydayStop, everydayToolStop, isLevel, LEVELS, type EverydayContext, type Level } from "./everyday.ts";
+import { EVERYDAY_NOT_NOW, everydayChangeStop, everydayHolds, everydayStop, everydayToolStop, gitWholeStop, isLevel, LEVELS, type EverydayContext, type Level } from "./everyday.ts";
 
 /** What gets past the map. Said on every page that describes it, word for word. */
 export const MAP_DOES_NOT_STOP = [
@@ -299,6 +301,8 @@ interface Touch {
   under: boolean;
   /** A search that answers with names and never with what a file holds (Glob, LS). */
   names?: boolean;
+  /** A git command that reads the whole repository: its words, and the folders it could stand in. */
+  git?: { words: string[]; bases: readonly string[] };
 }
 
 const notKnown = (why: string): MapStop => ({ code: "not_known", why });
@@ -415,6 +419,7 @@ export function secretUnder(map: ProjectMap, folder: string, from: string, most 
   return null;
 }
 const SECRET_WAY_OUT = "Search a folder that holds no secret file, or name the files to read, one plain word each.";
+const GIT_WAY_OUT = "Name folders that hold no secret file after ` -- `, one plain word each (git diff -- src).";
 
 /** Asks the map about every touched path. The first closed part decides. `everyday`: given when the everyday level
  *  holds. Then a change outside the project goes by what a shell command may change there (src/everyday.ts). `ruled`:
@@ -467,7 +472,11 @@ function judge(touches: Touch[], c: MapContext, everyday: EverydayContext | null
           return refuse({ code: stop.code, why: `${store !== null ? "the repository's own store (.git) holds every folder's files, and " : ""}${stop.why}${openToSearch(map, c.at)}` }, first ? map.folders.indexOf(first) + 1 : undefined);
         }
         // A secret file under the folder, on the disk today: the search would read it. A listing of names would not.
-        const secret = t.names ? null : secretIn(asked);
+        // git answers from its own list of files, not from the disk (src/everyday.ts): a secret file it does not track
+        // is not in a `git status` or a plain `git diff`, and one it tracks is in the diff after it was deleted.
+        const git = t.git === undefined ? null : gitWholeStop({ map, top: resolve(c.map.top), realTop, cwd: c.cwd, home: c.home ?? homedir(), kept }, t.git.words, t.git.bases);
+        if (git !== null && git.stop !== null) return refuse(git.stop.code === "secret_file" ? { code: "secret_file", why: `this git command would also print a secret file that git holds, and the map closes those wherever they stand. ${GIT_WAY_OUT}` } : git.stop);
+        const secret = t.names || git?.today ? null : secretIn(asked);
         if (secret === "too many") return refuse(notKnown(`the map closes secret files by their names, and this folder holds more than ${MAX_NAMES_LOOKED_AT} names, too many to look through for one before a search. Search a smaller folder, or name the files to read.`));
         if (secret !== null) return refuse({ code: "secret_file", why: `${store !== null ? "the repository's own store (.git) holds every folder's files, and " : ""}this would also read a secret file: one named like "${line(secret, 100)}" stands in or under the folder searched, and the map closes those wherever they stand. ${SECRET_WAY_OUT}` });
       }
@@ -828,7 +837,7 @@ function gitTouches(words: string[], bases: readonly string[], home: string, tou
   // Without a ` -- `, a word that stands on the disk is a path: git asks for the ` -- ` when a branch has that name too.
   const paths = after.length > 0 || dashes >= 0 || !["diff", "log", "show", "status", "ls-files"].includes(sub) ? after : named.filter((w) => pathsInCommit(w).paths.length === 0 && dirs.every((d) => !existsSync(d) || existsSync(isAbsolute(w) ? w : `${d}/${w}`)));
   if (paths.length === 0) {
-    (tops as string[]).forEach(read);
+    for (const path of tops as string[]) touches.push({ path, act: "read", under: true, git: { words, bases } });
     return null;
   }
   for (const p of paths) {

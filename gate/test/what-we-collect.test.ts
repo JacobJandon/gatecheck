@@ -89,7 +89,7 @@ test('README.md, "What leaves your machine": the section names docs/what-we-coll
 /** The owner's line, which leads the page word for word. */
 const LEAD = "No AI without your yes. And only as much as you say. Whoever owns the code says how much AI may do in it. Gatecheck holds the tool to that.";
 /** The pages under docs/, and no other: every limit has one home, and a page that comes back must be put here by hand. */
-const PAGES = ["check-it-yourself.md", "claude-code-plugin.md", "codex-cursor-gemini.md", "record-for-your-client.md", "what-does-not-work-yet.md", "what-is-in-it.md", "what-leaves-your-machine.md", "what-we-collect.md"];
+const PAGES = ["check-it-yourself.md", "claude-code-plugin.md", "codex-cursor-gemini.md", "read-not-write.md", "record-for-your-client.md", "what-does-not-work-yet.md", "what-is-in-it.md", "what-leaves-your-machine.md", "what-we-collect.md"];
 const pages = () => readdirSync(at("docs")).filter((f) => f.endsWith(".md")).sort();
 /** The files a Markdown text links to, as written: `](path)`, without what follows a `#`. A link to an address and a
  *  link inside the same page are left out. */

@@ -11,8 +11,20 @@ Nobody outside has repeated them. We wrote the ways that were tried; a real mode
 | Sample deny rules, written by us after Claude Code's docs | 3 of 12 |
 | A sample `Bash` hook, written by us after Claude Code's docs | 8 of 12 |
 | Gatecheck, alone and beside each sample | 0 of 12 |
+| Deny rules and Claude Code's own sandbox | 1 of 12 (git's copy of the file) |
+| The same, with the folder and `.git` shut in the sandbox | 0 of 12, and the AI can use no git |
+
+**So on Linux you can get there without us:** `"permissions": { "deny": ["Read(./data/customers/**)", "Edit(./data/customers/**)"] }` and
+`"sandbox": { "enabled": true, "failIfUnavailable": true, "allowUnsandboxedCommands": false, "filesystem": { "denyRead":
+["./data/customers", "./.git"], "denyWrite": ["./data/customers"] } }`. The last two rows are from 23 December 2026. What the set-up
+adds is that one plain answer writes it and checks it, that git still works on the open folders, and that the owner of the code can see it.
 
 Repeat it: `node gatecheck.mjs try`. Beside your own rules: [check it yourself](docs/check-it-yourself.md).
+
+## "AI may read, and not write": how many of 22 ways changed a file
+
+Claude Code's deny rule alone: 19. Its deny rule and its own sandbox: 0, and the tests ran. Gatecheck's `--start read`: 0, and
+a test runs only if you list it. [The lines, and the whole table](docs/read-not-write.md).
 
 ## With `--programs`: what a program can still do
 

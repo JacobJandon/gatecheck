@@ -664,7 +664,7 @@ test("a registrar for the decision log's head, when set: one POST to <url>/decis
       assert.deepEqual(went, i < 2 ? { fetched: [], sockets: [] } : { fetched: [`POST ${reg.base}/decision-head`], sockets: [reg.at] }, `${agent}, call ${i}`);
     }
     const heard = reg.heard;
-    assert.equal(heard.length, 3, "one request for each call that moved the decision log's head");
+    assert.equal(heard.length, 3, `one request for each call that moved the decision log's head; heard: ${heard.map((h) => `${h.method} ${h.url} ${(h.body.match(/"gate_key":"[^"]*"/) ?? ["no key"])[0]}`).join(" | ")}`);
     const key = publicBytes(loadOrCreateReportKey(join(f.state, "client-report-key.json")).secret);
     const secrets = [...new Set(calls.flatMap((c) => mustStay(c, true))), f.dir];
     for (const h of heard) {
