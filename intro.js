@@ -11,7 +11,7 @@ if (ended) return; ended = true; clearTimeout(saved);
 STOPS.forEach(function (n) { removeEventListener(n, skip, true); });
 root.classList.add("met"); root.classList.remove("intro", "intro-go", "intro-yes", "intro-out");
 if (cover) cover.remove();
-dispatchEvent(new Event("gatecheck:in")); // site.js makes its drawings now
+dispatchEvent(new Event("gatecheck:in")); // for site.js
 }
 function skip() { if (ended) return; ended = true; root.classList.add("met", "intro-skip"); setTimeout(function () { ended = false; root.classList.remove("intro-skip"); end(); }, 150); }
 function start() {
@@ -20,18 +20,18 @@ if (!hero || !title || scrollY > 4 || document.hidden) return end();
 try { localStorage.setItem(KEY, "1"); } catch (e) { /* private mode: it plays again next time */ }
 cover = document.createElement("canvas"); cover.className = "intro-cover"; cover.setAttribute("aria-hidden", "true"); g = cover.getContext("2d"); if (!g) return end();
 var W = root.clientWidth, H = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
-cover.width = Math.round(W * dpr); cover.height = Math.round((H + 2) * dpr); cover.style.height = H + 2 + "px"; hero.insertBefore(cover, title);
+cover.width = Math.round(W * dpr); cover.height = Math.round((H + 2) * dpr); cover.style.height = H + 2 + "px"; hero.appendChild(cover);
 var under = title.getBoundingClientRect().bottom, R = Math.max(22, Math.min(96, Math.max(44, Math.min(W, H) * 0.102), (H - under) * 0.21)), LINE = R * 9 / 13, DOT = R * 4.5 / 13, GAP = 0.6765;
-var X = W / 2, Y = under + (H - under) * 0.46, WALL = X + R + LINE / 2 + DOT + 3, FAR = Math.hypot(Math.max(X, W - X), Math.max(Y, H - Y)) + 40, t = 0, last = 0;
+var X = W / 2, Y = under + (H - under) * 0.46, WALL = X + R + LINE / 2 + DOT + 3, FAR = Math.hypot(Math.max(X, W - X), Math.max(Y, H - Y)) + 40, t = 0, last = 0, out = false;
 function part(t, a, b) { return Math.max(0, Math.min(1, (t - a) / (b - a))); }
 function soft(u) { return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(2 - 2 * u, 3) / 2; }
-function tint(u) { return "rgb(" + [[255, 22], [252, 134], [244, 80]].map(function (c) { return Math.round(c[0] + (c[1] - c[0]) * u); }).join(",") + ")"; }
+function tint(u) { return "rgb(" + [[255, 255], [252, 200], [244, 87]].map(function (c) { return Math.round(c[0] + (c[1] - c[0]) * u); }).join(",") + ")"; }
 function draw(now) {
 if (ended) return;
 if (!last) root.classList.add("intro-go"); else t += Math.min(80, now - last) / 1000; // a slow moment makes it slower, and skips nothing
 last = now;
 if (t > 0.98) root.classList.add("intro-yes");
-if (t > 1.42) root.classList.add("intro-out");
+if (t > 1.42 && !out) { out = true; root.classList.add("intro-out"); dispatchEvent(new Event("gatecheck:out")); } // the caravan sets off
 if (t >= 2.05) { cover.remove(); return void setTimeout(end, 400); } // the last words are still coming to rest
 var hit = Math.max(0, t - 0.6), turn = Math.max(0, t - 0.98), into = soft(part(t, 1.16, 1.46)), open = soft(part(t, 1.36, 2.05)), hole = open * FAR;
 var x = t < 0.6 ? W + DOT * 2 + (WALL - W - DOT * 2) * part(t, 0.1, 0.6) : WALL + Math.abs(Math.sin(hit * 13)) * Math.exp(-hit * 7.5) * R * 0.9, push = -Math.sin(hit * 34) * Math.exp(-hit * 11) * R * 0.09;
