@@ -26,7 +26,7 @@ command it runs, and Gatecheck answers "go on" or "refused".
 > **Test mode only.** Nobody outside its two makers has used it or reviewed it. Test it yourself before you count on it.
 
 <p align="center">
-  <img src="assets/gatecheck.png" width="900" alt="A drawing in green ink: three laden camels stand in a desert before a tall green C. A sign at its bar says: Yes, but only this.">
+  <img src="assets/gatecheck.png" width="900" alt="A drawing in coloured pencil: a camel guards a tall green C in a desert. The sign says: Yes, but only this. One laden camel, marked docs, goes in; two others wait outside.">
 </p>
 
 **Get started** (under a minute). Clone this repository: the "Code" button on its page gives the address. Nothing needs
@@ -36,8 +36,7 @@ installing. In its folder:
 node gatecheck.mjs try
 ```
 
-It starts your own Claude Code in a small test project that it makes itself, and tries 12 ways to read a closed file. No real
-AI model is called. Your own settings and account are not used.
+It starts your own Claude Code in a small test project that it makes itself, and tries 12 ways to read a closed file. No real AI model is called. Your own settings and account are not used.
 
 **Then tell us, in the "Issues" tab:** the last line it printed or the first error, what got in your way, and which files you
 would want closed, and for whom. An issue is public: leave out real names and keys. A way through to a closed file goes to us
@@ -58,6 +57,7 @@ Real output, on one laptop, 22 December 2026. The answers between square bracket
 | Set-up | Ways that reached the closed file |
 | --- | --- |
 | Nothing set | 11 of 12 |
+| Claude Code's own deny rules | 3 of 12 |
 | Gatecheck | 0 of 12 |
 
 Claude Code 2.1.346, one Linux laptop. We wrote these 12 ways. A real model chooses its own, so 0 of 12 does not mean that
@@ -150,7 +150,7 @@ You need Claude Code 2.1.295 or later (an older one lets a call through when a h
 - Whoever can edit the AI tool's settings can take Gatecheck out. A program the AI runs can open a closed file itself: the hook reads the command, not what the program does. `--programs` is against that, and [stops some ordinary work too](docs/what-does-not-work-yet.md#programs-and-the-third-wall-setup---programs).
 - A file can reach the model with no tool call, for example one you name with `@`. For Claude Code the set-up also writes rules into Claude Code's own settings, and those stopped it in our test. The other AI tools have only the hook. On Linux, Claude Code's own rules and sandbox can be set to hold the same twelve ways without us: [the lines](BENCHMARKS.md).
 - Codex, Gemini CLI, Qwen Code and OpenCode were run with a small program of ours in place of the AI model (Qwen Code also in 14 short sessions with one real model), and more gets through there. Cursor was never run.
-- Making the record that the owner of the code can check is a paid part. It is not in this repository and not on sale yet. The check of one is here.
+- Making the record that the owner of the code can check is not in this repository, and nothing is on sale. The check of one is here.
 
 [Everything that does not work yet](docs/what-does-not-work-yet.md) is the page to read before you count on it.
 

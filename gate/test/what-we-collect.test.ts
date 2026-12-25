@@ -136,7 +136,7 @@ test("README.md, the front page: at most 200 lines; it leads with the owner's li
   // What it does not do, before any other page: the worst, and the page that holds the rest.
   const not = /^## What it does not do\n([\s\S]*?)^## /m.exec(page);
   assert.ok(not, "the section is there");
-  for (const said of ["It is not a sandbox, an audit, a certificate or a compliance opinion.", "It does not watch what a program does once it runs.", "Whoever can edit the AI tool's settings can take Gatecheck out.", "A program the AI runs can open a closed file itself: the hook reads the command, not what the program does.", "A file can reach the model with no tool call", "The other AI tools have only the hook.", "Codex, Gemini CLI, Qwen Code and OpenCode were run with a small program of ours in place of the AI model (Qwen Code also in 14 short sessions with one real model), and more gets through there. Cursor was never run.", "Making the record that the owner of the code can check is a paid part. It is not in this repository and not on sale yet.", "](docs/what-does-not-work-yet.md)"]) assert.ok(flat(not![1]).includes(said), said);
+  for (const said of ["It is not a sandbox, an audit, a certificate or a compliance opinion.", "It does not watch what a program does once it runs.", "Whoever can edit the AI tool's settings can take Gatecheck out.", "A program the AI runs can open a closed file itself: the hook reads the command, not what the program does.", "A file can reach the model with no tool call", "The other AI tools have only the hook.", "Codex, Gemini CLI, Qwen Code and OpenCode were run with a small program of ours in place of the AI model (Qwen Code also in 14 short sessions with one real model), and more gets through there. Cursor was never run.", "Making the record that the owner of the code can check is not in this repository, and nothing is on sale.", "](docs/what-does-not-work-yet.md)"]) assert.ok(flat(not![1]).includes(said), said);
   assert.doesNotMatch(page, /\b(secure|safe|guaranteed?|prevents?|proof that|seamless|unbreakable|sovereign|compliant)\b/i);
   assert.doesNotMatch(page, /\$\s?\d|\bprice\b|\bfree\b/i, "nothing on price");
   // What the front page no longer says of the other AI tools stands on the page of limits, tool by tool.
@@ -148,9 +148,10 @@ test("README.md, the front page: at most 200 lines; it leads with the owner's li
   assert.ok(start.includes('**Then tell us, in the "Issues" tab:** the last line it printed or the first error') && start.includes("[in private](SECURITY.md)"), "the front page asks what happened");
   const form = read(".github/ISSUE_TEMPLATE/what-happened.yml");
   for (const said of ["An issue is public.", "`SECURITY.md` has the private route", "The last line it printed, or the first error", "Who would you close files to an AI for?"]) assert.ok(form.includes(said), said);
-  // The other form asks before we go on with the paid part. It must not read as an order.
-  const want = read(".github/ISSUE_TEMPLATE/want-it.yml");
-  for (const said of ["This is not an order. We take no money today, and saying yes here binds nobody.", "An issue is public.", "are not on sale"]) assert.ok(want.includes(said), said);
+  // The other form asks the one thing we need to know, and names no price: does anybody ask to see it?
+  const asks = read(".github/ISSUE_TEMPLATE/who-asks.yml");
+  for (const said of ["An issue is public.", "Nothing here is on sale, and an answer binds nobody.", "Has anybody asked you what AI may do in the code, or what it did?", "What do you show them today?"]) assert.ok(asks.includes(said), said);
+  assert.doesNotMatch(asks + form, /\$\s?\d|\bpay\b|\bbuy\b/i);
   assert.ok(/Apache License, Version 2\.0[\s\S]*Built on the AINRA open standard\./.test(page));
   assert.equal(page.match(/AINRA/g)!.length, 1, "the standard is named once, at the foot");
   assert.deepEqual(pages(), PAGES, "docs/ holds these pages and no other");

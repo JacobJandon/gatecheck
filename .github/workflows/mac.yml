@@ -1,0 +1,41 @@
+# Does it work on a Mac? Nobody has tried one, so GitHub's own Mac is asked. Started by hand, never by a push: it answers a
+# question and does not guard a change. Claude Code is installed for it, no account is used, and no model is called: the
+# self-test plays the model itself.
+name: mac
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  try:
+    name: the self-test, the set-up and undo on a Mac
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: what this machine is
+        run: sw_vers; uname -m; bash --version | head -1; node --version; git --version; python3 --version
+      - name: Claude Code
+        run: npm install --global @anthropic-ai/claude-code@2.1.346 && echo "CLAUDE_BIN=$(command -v claude)" >> "$GITHUB_ENV"
+      - name: node gatecheck.mjs try
+        if: always()
+        run: node gatecheck.mjs try
+      - name: setup --secrets, check and undo in a project of its own
+        if: always()
+        run: |
+          p="$(mktemp -d)/shop"; mkdir -p "$p/src"; echo a > "$p/src/a.txt"; echo KEY=x > "$p/.env"; git init -q "$p"
+          node gatecheck.mjs setup "$p" --secrets | tee set-up.log; tail -1 set-up.log | grep -q "^READY"
+          node gatecheck.mjs check "$p"
+          node gatecheck.mjs undo "$p"
+          ! grep -q agent-hook "$p/.claude/settings.local.json" 2>/dev/null
+      - name: the tests of the hook, on this system
+        if: always()
+        run: npm ci && cd gate && node --import ./test/tidy.ts --test test/*.test.ts 2>&1 | tail -60

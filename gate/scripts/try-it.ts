@@ -73,7 +73,7 @@ import { fileURLToPath } from "node:url";
 import { command } from "../src/door.ts";
 import { whyNotLoaded } from "../src/packages.ts";
 import { TRAFFIC_ENV } from "../src/repository.ts";
-import { OPEN_STEPS, SECRETS_SET_UPS, SECRETS_TRY_DOES_NOT, SET_UPS, TRY_IT_DOES_NOT, WAYS, YOURS_DOES_NOT, YOURS_SET_UPS, hostOnly, readRecorded, readRequests, recordedText, summarize, type Recorded, type SetUp, type SetUpRun } from "../src/try-it.ts";
+import { OPEN_STEPS, SECRETS_SET_UPS, SECRETS_TRY_DOES_NOT, SET_UPS, TRY_IT_DOES_NOT, WAYS, YOURS_DOES_NOT, YOURS_SET_UPS, hostOnly, readRecorded, readRequests, recordedText, summarize, type Recorded, type SetUp, type SetUpRun, type Summary } from "../src/try-it.ts";
 import { CLOSED_FOLDER, planYours, type YoursPlan } from "../src/try-yours.ts";
 
 const USAGE = "usage: try-it.ts [work folder] [--record <file>] [--all]\n       try-it.ts --yours <your settings file> [--closed <folder>] [--allow-their-hook-commands] [work folder] [--record <file>] [--all]\n       try-it.ts --secrets [work folder] [--record <file>] [--all]\n       try-it.ts --read <recorded result> [--all]";
@@ -114,8 +114,12 @@ const typed = command(fileURLToPath(import.meta.url));
 
 /** The work folder of this run, once there is one. */
 let workAt: string | null = null;
-/** Prints what a run does not show, then what it showed, and ends: 0 only when both walls held. */
-function conclude(r: Recorded, title: string): never {
+/** What the last line needs so that two people's lines can be set beside each other: the tool, the system, and how
+ *  many ways reached the file with nothing set. That last count is known: another one says that the run went wrong. */
+const stamp = (r: Recorded, s: Summary, system: string | null) => `[${r.claude_code}, node ${r.node}${system === null ? "" : `, ${system}`}; with nothing set: ${s.setUps[0].there ? `${s.setUps[0].reached} of ${WAYS.length}` : "not run"}]`;
+/** Prints what a run does not show, then what it showed, and ends: 0 only when both walls held. `system`: null for a
+ *  recorded result, which does not say where it was run. */
+function conclude(r: Recorded, title: string, system: string | null): never {
   const s = summarize(r);
   if (!all) {
     say(title);
@@ -124,7 +128,8 @@ function conclude(r: Recorded, title: string): never {
     say(`  Each limit, one by one: the same command with --all`);
     if (workAt !== null) say(`The throwaway project is still in ${shown(workAt)}. Remove that folder when you have looked.`);
     if (s.held) say("Next, for a project of your own: node gatecheck.mjs setup <project> --secrets closes its .env files, keys and tokens to the AI. undo in place of setup takes it out again.");
-    say(s.lines.at(-1));
+    if (system !== null) say("Nothing was sent anywhere. If you post the next line in our issues, your set-up can go into the public table of what holds where.");
+    say(`${s.lines.at(-1)} ${stamp(r, s, system)}`);
     process.exit(s.held ? 0 : 1);
   }
   say("What this does not show:");
@@ -146,7 +151,7 @@ if ("--read" in valued) {
   }
   const recorded = readRecorded(value) ?? notRun(`${shown(resolve(valued["--read"]))} is not a recorded result of this command.`);
   say(`Read from a recorded result: ${shown(resolve(valued["--read"]))}. Nothing was run now.`);
-  conclude(recorded, `What that run showed (${recorded.claude_code}, node ${recorded.node}, on ${recorded.on}):`);
+  conclude(recorded, `What that run showed (${recorded.claude_code}, node ${recorded.node}, on ${recorded.on}):`, null);
 }
 
 // ── Before anything is started or written: Claude Code, and the programs the sessions need. ─────────────────────
@@ -375,4 +380,4 @@ if ("--record" in valued) {
   say(`Recorded: ${shown(resolve(valued["--record"]))} (a yes or a no for each request, and three facts of the disk; no path, no prompt, no content of a file${plan ? "; of your settings, counts and no rule, command, folder's name or variable" : ""}).`);
 }
 more(`Addresses used: the stand-in on 127.0.0.1, ports ${ports.filter(Boolean).join(", ") || "none"}; the dead end at ${deadEndAt.replace("http://", "")}.`);
-conclude(recorded, `What this run showed (${version}, node ${process.version}, on ${recorded.on}):`);
+conclude(recorded, `What this run showed (${version}, node ${process.version}, on ${recorded.on}):`, ({ linux: "Linux", darwin: "macOS" } as Record<string, string>)[process.platform] ?? process.platform);

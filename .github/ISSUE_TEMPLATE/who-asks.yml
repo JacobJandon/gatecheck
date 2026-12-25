@@ -1,0 +1,31 @@
+name: Somebody asks what AI does in my code
+description: A client, a fund, an employer or an auditor wants a rule, or wants to see that it was kept
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is the thing we understand least and would most like to hear about.
+
+        **An issue is public.** Leave out real names: "a bank", "a public fund" is enough. Nothing here is on sale, and an answer binds nobody.
+  - type: dropdown
+    id: asked
+    attributes:
+      label: Has anybody asked you what AI may do in the code, or what it did?
+      options:
+        - "Yes, in writing (a contract, a policy, a questionnaire)"
+        - "Yes, in a talk or a mail"
+        - "Nobody asked. I want to know it myself"
+    validations:
+      required: true
+  - type: textarea
+    id: words
+    attributes:
+      label: What did they ask, in their words?
+      placeholder: "For example: no AI on our code; tell us first; show us that it only read"
+    validations:
+      required: true
+  - type: textarea
+    id: shown
+    attributes:
+      label: What do you show them today?
+      placeholder: "A sentence in a mail, a log, a policy, nothing"

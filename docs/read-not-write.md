@@ -65,5 +65,5 @@ For code that belongs to somebody else. The owner gives an answer for each folde
 show what the tool was let do. For your own project the lines above do more than our `--start read` does today: the tests run
 without being listed.
 
-Does anybody ask you to show that the AI only read? [Tell us](../SUPPORT.md): that is the part we would like to
-understand.
+Does anybody ask you to show that the AI only read? Tell us, in the "Issues" tab ("Somebody asks what AI does in my code"): that is the part
+we would like to understand.

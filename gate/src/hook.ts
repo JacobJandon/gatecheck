@@ -16,8 +16,9 @@
 //     `tripwire`, whatever folder it names: closed content reached the AI by a way the hook does not see.
 // The passport is checked offline, against a signed directory on this machine. Nothing is asked of anyone at the
 // moment of the call.
-import { appendFileSync, closeSync, existsSync, linkSync, mkdirSync, openSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
+import { randomBytes } from "node:crypto";
+import { appendFileSync, closeSync, existsSync, linkSync, mkdirSync, openSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
+import { homedir, uptime } from "node:os";
 import { dirname, isAbsolute, join } from "node:path";
 import type { Verifier } from "@ainra/middleware";
 import { SIGNED_END_MAX, lastLine, lineHash, lineSigner, loadOrCreateReportKey, signedSeq, type LineLog } from "./lines.ts";
@@ -274,31 +275,57 @@ function nextSeq(path: string, last: Buffer): number {
 
 const pause = (ms: number) => void Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
+/** Whether a process of this number runs, on this machine as this process sees it. */
+const runs = (pid: number): boolean => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return (e as NodeJS.ErrnoException).code === "EPERM"; // somebody else's: it runs
+  }
+};
 /** Runs `work` while holding a lock file, so two calls at the same instant (a coding agent starts several tools at
- *  once) do not both write after the same line. A lock left by a hook that was killed is taken over after two
- *  seconds; a lock that stays busy for five is given up on, and the caller writes its lines unsigned. */
-function withLock<T>(lockAt: string, work: () => T): T {
-  const STALE = 2000, deadline = Date.now() + 5000;
+ *  once) do not both write after the same line. The lock holds the number of the process that made it, and it is taken
+ *  over only when that process is gone. A hook can be slow and alive: on a busy laptop, or on one that slept with it.
+ *  Until 24 December 2026 a lock older than two seconds was taken from it, both wrote after the same line, and the
+ *  chain read as if a line had been removed. `work` gets a question to ask before it writes: is the lock still ours?
+ *  A lock that stays busy for `waitMs` is given up on, and the caller writes its lines unsigned. */
+function withLock<T>(lockAt: string, work: (ours: () => boolean) => T, waitMs = 10_000): T {
+  const me = `${process.pid} ${randomBytes(8).toString("hex")}\n`, deadline = performance.now() + waitMs;
+  let seen = "", since = 0;
   for (;;) {
     try {
-      closeSync(openSync(lockAt, "wx", 0o600));
+      const fd = openSync(lockAt, "wx", 0o600);
+      try {
+        writeSync(fd, me);
+      } finally {
+        closeSync(fd);
+      }
       break;
     } catch (e) {
       if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
     }
-    let age: number;
+    let held: string, made: number;
     try {
-      age = Date.now() - statSync(lockAt).mtimeMs;
+      held = readFileSync(lockAt, "utf8");
+      made = statSync(lockAt).mtimeMs;
     } catch {
       continue; // released in between
     }
-    if (age > STALE) {
-      // Take the old lock away under a name of our own; of two processes doing this, one gets it. If what was taken
-      // turns out to be a new lock (made between the look and the take), it is put back.
+    if (held !== seen) (seen = held), (since = performance.now());
+    const pid = Number(/^(\d+) /.exec(held)?.[1] ?? 0);
+    // Gone: the process has ended, or the machine was started anew since. A number can be given to another process
+    // later, so a lock of ten minutes is taken too, once it was watched for two seconds of a machine that is awake (its
+    // holder has then had the time to finish). One that names nobody was left by an older version, or is being made now.
+    const gone = pid === 0 ? Date.now() - made > 2000
+      : !runs(pid) || made < Date.now() - uptime() * 1000 - 2000 || (Date.now() - made > 600_000 && performance.now() - since > 2000);
+    if (gone) {
+      // Take it away under a name of our own; of two processes doing this, one gets it. If what was taken turns out to be
+      // another lock (made between the look and the take), it is put back.
       const mine = `${lockAt}.${process.pid}`;
       try {
         renameSync(lockAt, mine);
-        if (Date.now() - statSync(mine).mtimeMs <= STALE) {
+        if (readFileSync(mine, "utf8") !== held) {
           try {
             linkSync(mine, lockAt);
           } catch {
@@ -311,17 +338,20 @@ function withLock<T>(lockAt: string, work: () => T): T {
       }
       continue;
     }
-    if (Date.now() > deadline) throw new Error("the log's lock stayed busy");
-    pause(2);
+    if (performance.now() > deadline) throw new Error("the log's lock stayed busy");
+    pause(5);
   }
-  try {
-    return work();
-  } finally {
+  const ours = () => {
     try {
-      unlinkSync(lockAt);
+      return readFileSync(lockAt, "utf8") === me;
     } catch {
-      /* already taken away as stale */
+      return false;
     }
+  };
+  try {
+    return work(ours);
+  } finally {
+    if (ours()) unlinkSync(lockAt);
   }
 }
 
@@ -329,21 +359,30 @@ function withLock<T>(lockAt: string, work: () => T): T {
  *  before it in its file, and a signature by the key in `keyAt`, which is made on first use. If a line cannot be
  *  signed (the key file is not a key, the lock stays busy) it is still written, unsigned: a log line is never lost,
  *  and a report counts it as unsigned. Returns why lines went unsigned, or null when all were signed. */
-export function appendSignedLines(entries: { path: string; log: LineLog; line: string }[], o: { keyAt: string; lockAt: string }): string | null {
+export function appendSignedLines(entries: { path: string; log: LineLog; line: string }[], o: { keyAt: string; lockAt: string; waitMs?: number }): string | null {
   let written = 0;
   try {
     mkdirSync(dirname(o.lockAt), { recursive: true, mode: 0o700 });
-    withLock(o.lockAt, () => {
+    withLock(o.lockAt, (ours) => {
       const sign = lineSigner(loadOrCreateReportKey(o.keyAt).secret);
       for (const e of entries) {
         mkdirSync(dirname(e.path), { recursive: true, mode: 0o700 });
-        const last = lastLine(e.path);
-        const line = sign(e.log, e.line, last ? nextSeq(e.path, last.line) : 0, last ? lineHash(last.line) : "");
-        if (!last && !existsSync(e.path)) writeFileSync(e.path, "", { mode: 0o600 });
-        appendFileSync(e.path, `${last?.open ? "\n" : ""}${line}\n`);
+        let text: string | undefined;
+        for (let again = 0; ; again++) {
+          const last = lastLine(e.path);
+          const line = sign(e.log, (text ??= e.line), last ? nextSeq(e.path, last.line) : 0, last ? lineHash(last.line) : "");
+          if (!last && !existsSync(e.path)) writeFileSync(e.path, "", { mode: 0o600 });
+          if (!ours()) throw new Error("the log's lock was taken away");
+          // A hook that gave up on the lock writes its line unsigned, and may have done so while this one signed: then
+          // the line before ours is another one now, and ours is made anew.
+          const now = lastLine(e.path), same = last === null || now === null ? last === now : now.open === last.open && now.line.equals(last.line);
+          if (again < 5 && !same) continue;
+          appendFileSync(e.path, `${last?.open ? "\n" : ""}${line}\n`);
+          break;
+        }
         written++;
       }
-    });
+    }, o.waitMs);
     return null;
   } catch (err) {
     for (const e of entries.slice(written)) appendLine(e.path, e.line);

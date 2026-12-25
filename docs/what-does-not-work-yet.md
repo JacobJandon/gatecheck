@@ -52,11 +52,16 @@ Do not put it in front of anything that matters until you have tested it yoursel
   own session files, nine with managed settings in a private mount namespace, one of those with a sub-agent; and
   2.1.336, 5 December 2026, a few with a registrar and an owner's console, which are not in this repository). All
   were in print mode, short, and told what to try.
+- **Few runs with a real model.** Almost every count here is from calls we wrote. With a real model we asked one everyday question 27 times in
+  Claude Code, on 24 December 2026: [what came of it](../BENCHMARKS.md#the-same-asked-of-a-real-model).
 - **One test with a real model in another AI tool.** Qwen Code, 17 December 2026, one model, 14 sessions on small
   made-up projects. It does not show that no model can get round the hook. See
   [the other AI tools](codex-cursor-gemini.md#qwen-code-with-a-real-model).
-- **Never in daily work.** It has not been left on in anyone's daily work. In the interactive sessions that were
-  run every prompt was stopped, so the answer "ask a person" was never seen where a person answers.
+- **Never in daily work.** It has not been left on in anyone's daily work.
+- **"Ask a person", seen once.** Claude Code 2.1.346 in its own window, 23 December 2026, one kind of call (`rm`), a program
+  of ours in place of the model and at the keys. The question came up and the file stayed while nobody answered. "No" kept
+  it, "yes" deleted it; without our rule it was deleted with no question. Claude Code has "Yes" marked when it asks, so Enter
+  says yes.
 - **Not run for Claude Code:** the editor extension, the desktop app, an interactive session with a real sign-in,
   the sandbox for shell commands, a prompt sent while another runs.
 - **A new process for each call.** The AI tool starts the hook again for every call: about 0.1 s for a call on our
@@ -468,6 +473,7 @@ How to print them, and the nine sessions run by run, are on [what is in it](what
 
 - **Not published as a package.** There is no `npm install` for it; you run it from a copy of this repository.
   Version 0.1.0 has no tag and no release.
+- **A Mac.** `.github/workflows/mac.yml` asks one of GitHub's own Macs, by hand. Until a run of it is green, a Mac counts as not tried.
 - **The workflows are new.** `.github/workflows/ci.yml` and `codeql.yml` ran on GitHub for the first time on 22 December
   2026, the day this repository was published. Both passed. Before that the tests had run on our laptop only.
 - **Static analysis is thin.** `npm run lint:security` runs a few rules of our own with Semgrep. A clean run

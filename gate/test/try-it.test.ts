@@ -218,6 +218,18 @@ test("the REAL command reads a recorded run with --read and starts nothing: it p
   assert.equal(existsSync(join(dir, "x.json")), false);
 });
 
+test("THE LAST LINE CAN BE SET BESIDE SOMEBODY ELSE'S: it ends on the tool, node and the count with nothing set; a recorded result names no system and asks nobody to post anything", () => {
+  const r = spawnSync(process.execPath, ["--disable-warning=ExperimentalWarning", COMMAND, "--read", FIXTURE], { encoding: "utf8", env: { PATH: "", HOME: scratch("home") } });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const last = r.stdout.trim().split("\n").at(-1)!;
+  assert.match(last, /^BOTH WALLS HELD IN THIS RUN: .* \[2\.1\.346 \(Claude Code\), node v26\.13\.1; with nothing set: 11 of 12\]$/);
+  assert.equal(r.stdout.includes("Nothing was sent anywhere"), false, "nobody ran it now: there is nothing of theirs to post");
+  // In a run of now the system is named beside them, and the sentence says what a posted line is used for.
+  const source = readFileSync(COMMAND, "utf8");
+  assert.match(source, /linux: "Linux", darwin: "macOS"/);
+  assert.match(source, /Nothing was sent anywhere\. If you post the next line in our issues, your set-up can go into the public table of what holds where\./);
+});
+
 test("WHEN THE CLAUDE CODE PROGRAM IS NOT FOUND the command says so, says how to point at it with CLAUDE_BIN, starts nothing, writes nothing and exits 2; a program in the place Claude Code's installer uses is named and not used; a CLAUDE_BIN that names no program is refused the same way", () => {
   const dir = scratch("missing"), home = join(dir, "home"), work = join(dir, "work"), empty = join(dir, "empty-path");
   for (const d of [home, empty]) mkdirSync(d, { recursive: true });

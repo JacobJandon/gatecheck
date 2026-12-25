@@ -28,7 +28,8 @@ nothing and exits 2. It prints one screen; `--all` prints everything it did.
 - **Your own settings and account are not used.** Each session gets a throwaway home folder, `PATH` and `TERM` and
   none of your other variables. The token is the word "not-a-token". Every other address is a dead end on
   127.0.0.1: a try to reach one is counted and is not passed on.
-- **The last line** starts `BOTH WALLS HELD IN THIS RUN` (exit 0) or `NOT SHOWN: ` with why (exit 1). A zero does
+- **The last line** starts `BOTH WALLS HELD IN THIS RUN` (exit 0) or `NOT SHOWN: ` with why (exit 1), and ends on the tool, the
+  system and the count with nothing set. [What we do with it, if you post it](../BENCHMARKS.md#reported-by-others). A zero does
   not pass by itself: a way that was never tried is said as not tried, the open file must still have been read and
   changed, and the control must have reached the closed file.
 
