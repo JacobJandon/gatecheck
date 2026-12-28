@@ -121,7 +121,7 @@ open, `--programs` lets tests and builds run, and Linux keeps the closed folder 
 | Qwen Code | `--agent qwen` | One wall. Switch folder trust on, and trust the folder |
 | OpenCode | `--agent opencode` | One wall, through a plugin of ours |
 
-Until you have done the tool's own trust step, the hook does not run and every call goes through. Cursor has no set-up and
+Until you have done the tool's own trust step, the hook does not run and every call goes through. Cursor (called Grok Build since 30 November 2026) has no set-up and
 was never run. [What ran, and what got through](docs/codex-cursor-gemini.md).
 
 </details>
@@ -142,7 +142,7 @@ The hook runs from this folder. Keep it, and run `undo` before you move or delet
 
 ## Prerequisites
 
-You need Claude Code 2.1.295 or later (an older one lets a call through when a hook fails), Node 22.18 or later, `bash`, `git` and `python3`. It has run on Linux. A Mac has not been tried, and Windows is not supported.
+You need Claude Code 2.1.295 or later (an older one lets a call through when a hook fails), Node 22.18 or later, `bash`, `git` and `python3`. It is made and tested on Linux. On one of GitHub's Macs the self-test held too, and one of 493 tests failed ([what we know](docs/what-does-not-work-yet.md#the-repository-itself)). Windows is not supported.
 
 ## What it does not do
 
@@ -177,7 +177,7 @@ the line of code under it. The first sentence is held by `gate/test/no-network.t
 | [Check it yourself](docs/check-it-yourself.md) | the self-test, also beside your own rules |
 | [AI may read, and not write](docs/read-not-write.md) | the lines that hold it, without us, and what we counted |
 | [What is in it](docs/what-is-in-it.md) | every part, file by file |
-| [The other AI tools](docs/codex-cursor-gemini.md) | Codex, Gemini CLI, Qwen Code, OpenCode, Cursor |
+| [The other AI tools](docs/codex-cursor-gemini.md) | Codex, Gemini CLI, Qwen Code, OpenCode, Cursor (now Grok Build) |
 | [As a Claude Code plugin](docs/claude-code-plugin.md) | the hook only |
 | [The record for your client](docs/record-for-your-client.md) | how to check one |
 | [What leaves your machine](docs/what-leaves-your-machine.md) | the short account; [every statement](docs/what-we-collect.md) with its test |

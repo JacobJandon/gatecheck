@@ -39,9 +39,9 @@ Do not put it in front of anything that matters until you have tested it yoursel
 ## What we ran, and what we never ran
 
 - **One laptop.** Everything was run on one Linux laptop and in one browser, on Node 26. The tests also ran on
-  Node 22, and the self-test and the set-up once on 22.18.0, the oldest version we name. macOS and
-  Windows were never tried. The reading of shell commands was tried in bash and, much less, in zsh; never with the BSD
-  tools of macOS.
+  Node 22, and the self-test and the set-up once on 22.18.0, the oldest version we name. On macOS it
+  ran once ([below](#the-repository-itself)). Windows was never tried. The reading of shell commands was tried in bash and,
+  much less, in zsh; with the BSD tools of macOS only in that one run.
 - **Short sessions that were told what to try.** In almost every run the model was a stand-in, and the calls were
   ones we wrote. A real model chooses its own ways. A zero in our counts does not mean that nothing can get through.
 - **The same runs again.** Every run of 15 to 17 December with a stand-in for the model (Claude Code 2.1.346 and its
@@ -473,7 +473,10 @@ How to print them, and the nine sessions run by run, are on [what is in it](what
 
 - **Not published as a package.** There is no `npm install` for it; you run it from a copy of this repository.
   Version 0.1.0 has no tag and no release.
-- **A Mac.** `.github/workflows/mac.yml` asks one of GitHub's own Macs, by hand. Until a run of it is green, a Mac counts as not tried.
+- **A Mac.** `.github/workflows/mac.yml` asks one of GitHub's own Macs, by hand. Its first run, on 25 December 2026
+  (macOS 26, Apple chip, Claude Code 2.1.346): the self-test gave 11 of 12 with nothing set and 0 of 12 with both walls, and
+  set-up, check and undo worked. Of the hook's 493 tests 490 passed, 2 were skipped and 1 failed; that run did not keep the
+  name of the one. Until a run is green and a person has used it there, don't count on it on a Mac. `--programs` was not tried there.
 - **The workflows are new.** `.github/workflows/ci.yml` and `codeql.yml` ran on GitHub for the first time on 22 December
   2026, the day this repository was published. Both passed. Before that the tests had run on our laptop only.
 - **Static analysis is thin.** `npm run lint:security` runs a few rules of our own with Semgrep. A clean run

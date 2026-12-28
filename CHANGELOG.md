@@ -25,6 +25,9 @@ one will hold. What does not work yet is in `docs/what-does-not-work-yet.md`.
   was switched off is refused every call. A passport is a signed file that says which person or company answers
   for an agent; it is checked offline against a signed directory on your machine, and in this repository with
   test passports only.
+- **A rules file that says what is wrong with it.** A policy with a value of the wrong kind, such as `"destructive": "deny"`
+  (the word is `refuse`) or a limit written as a text, or with a name the hook does not know, decides nothing: the call
+  is refused and the sentence names the rule. Before 27 December 2026 such a value was taken without a word.
 - **Six AI tools** (`gate/src/agents.ts`): Claude Code, Codex, Cursor, Gemini CLI, Qwen Code and OpenCode. Claude
   Code has run in real sessions. The other five are read as each tool's documentation gives its calls. Codex,
   Gemini CLI, Qwen Code and OpenCode have also run against the real program, with no account and a small program of

@@ -26,7 +26,7 @@ import type { MapCode } from "./map.ts";
 import { mapCall, type LoadedMap } from "./map-calls.ts";
 import { armedMarkers, markerHit, type TripwireSet } from "./tripwire.ts";
 import { repositoryStop, type StopCode } from "./repository.ts";
-import { decideToolCall, identityFromPassport, replayLine, ruleFinder, shortTarget, type MoneyAction, type ReplayConfig, type ReplayDecision, type ReplayIdentity, type ToolDecision, type UsageStore } from "./replay.ts";
+import { decideToolCall, identityFromPassport, policyFault, replayLine, ruleFinder, shortTarget, type MoneyAction, type ReplayConfig, type ReplayDecision, type ReplayIdentity, type ToolDecision, type UsageStore } from "./replay.ts";
 import type { ShellOptions } from "./shell.ts";
 
 /** A path as a config may write it: `~` and `~/…` are the home folder of whoever runs the hook. Any other path, and
@@ -160,6 +160,9 @@ export function hookDecide(
   if (stop) return { outcome: "deny", reason: `Gatecheck refused this call: ${stop.why}`, identity, decision: null, repository: stop.code };
   if (identity.reason === "revoked")
     return { outcome: "deny", reason: `Gatecheck: this agent's passport${identity.sub ? ` (${identity.sub})` : ""} was switched off by its owner. Every call is refused until the owner switches it on again.`, identity, decision: null };
+  // A rules file with a fault decides nothing: the hook answers a thrown error with a refusal that carries the sentence.
+  const fault = policyFault(config.policy) ?? (config.requirePassport !== undefined && typeof config.requirePassport !== "boolean" ? '"requirePassport" must be true or false.' : null);
+  if (fault) throw new Error(fault);
   if (config.requirePassport && !identity.verified)
     return { outcome: "deny", reason: `Gatecheck: this agent has no passport that verifies (${identity.reason ?? "none"}). This machine's policy refuses every call without one.`, identity, decision: null };
   // The map: an added wall. A call the map refuses is not weighed by the rules; one it lets through still is.

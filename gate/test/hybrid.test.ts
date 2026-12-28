@@ -35,7 +35,7 @@ test("the names are AINRA's released ones: SIG_ALG is ainra-hybrid-v1, the root 
   assert.equal(sdk.SIG_ALG, HYBRID_SUITE);
   assert.equal(HYBRID_SUITE, "ainra-hybrid-v1");
   const pkg = JSON.parse(readFileSync(new URL("../package.json", SDK_DIST), "utf8"));
-  assert.equal(pkg.version, "0.10.2");
+  assert.equal(pkg.version, "0.11.2");
   const types = readFileSync(new URL("index.d.ts", SDK_DIST), "utf8");
   assert.match(types, /\bSIG_ALG\b/);
   assert.match(types, /\bHybridSigner\b/);

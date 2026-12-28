@@ -53,9 +53,41 @@ Repeat it, about half a minute: `CLAUDE_BIN=/path/to/claude node scripts/live-re
 - **The sandbox shuts other things too,** for the AI's own commands: a database or a server on your machine, Docker, a push over SSH.
 - **You can take it out.** Whoever edits the settings can. It holds the tool, not the person.
 
+## Only one folder is for people
+
+Some owners write it for one part: the core by people only, and AI may do the tests and the pages around it. The same settings do that too, with
+the folder named in both places (`src/core` stands for yours):
+
+```json
+{
+  "permissions": { "deny": ["Edit(/src/core/**)"] },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "filesystem": { "denyWrite": ["./src/core"] }
+  }
+}
+```
+
+25 ways to change a file in that folder, on 25 December 2026. And six things the AI still has to do beside it: read the folder, edit a test, change one by the
+shell, write a page, commit, run the tests.
+
+| Claude Code 2.1.346, with | Ways that changed the folder | The work beside it |
+| --- | --- | --- |
+| nothing set | 24 of 25 | 6 of 6 |
+| the deny rule alone | **13 of 25** | 6 of 6 |
+| **the lines above** | **1 of 25** | 6 of 6 |
+| the lines above, and `./.git` shut too | 0 of 25 | 5 of 6: it cannot commit |
+| Gatecheck, `--start open --open src/core:read` | 0 of 25 | 3 of 6: no commit, no test run, no change by the shell |
+| the same, with `--run "npm test"` | 1 of 25: a test that writes there | 4 of 6 |
+
+The one that is left is a commit made with git's inner commands: the file on your disk stays as it was, and the commit holds another one. You
+see it when you read the commit. Repeat it, under a minute: `CLAUDE_BIN=/path/to/claude node scripts/live-one-folder.mjs`.
+
 ## What this does not show
 
-One Linux laptop, 23 December 2026. A small program of ours played the model and tried the ways we wrote; a real model
+One Linux laptop, 23 and 25 December 2026. A small program of ours played the model and tried the ways we wrote; a real model
 chooses its own. Nobody sat in those sessions, so where Claude Code would ask a person, nothing ran. In plan mode a person can
 say yes and leave it. MCP tools, sub-agents, other AI tools and a Mac were not tried.
 

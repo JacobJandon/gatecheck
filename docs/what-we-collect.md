@@ -98,7 +98,7 @@ folder was searched for every text of every call's arguments, the folders and th
 - `gate/test/no-network.test.ts` › "WITH logArguments SET TO FALSE (claude-code): no command, no path and no other text of a call's arguments is in any file the hook writes: the call log, the decision log, the counts, a witness's receipts; the answers are the same and every line is signed"
 - `gate/test/hook.test.ts` › "decisionLine: with the arguments kept it is the replay's own line; without, the target, the merchant, the instrument and the category are out of the action and the reason, also a long target that the reason names shortly, and the two hashes over them are gone"
 - `gate/scripts/agent-hook.ts:305` has `decisionLine({ line: 0, at: at.toISOString(), ...r.decision }, keep)`
-- `gate/src/hook.ts:422` has `export function decisionLine(d: ReplayDecision, keepArguments: boolean)`
+- `gate/src/hook.ts:425` has `export function decisionLine(d: ReplayDecision, keepArguments: boolean)`
 
 In a project with a map of folders (the file `gatecheck-map.json`, named by the config's `map`), a line of the
 call log also says what the map said of the call: the map's own fingerprint, the numbers of the parts of the map the
@@ -339,7 +339,7 @@ and the reason as it was shown. The test reads every fixture call of the six AI 
 
 - `gate/test/no-network.test.ts` › "the owner's console, when set: one POST per call; by default no command and no path, in any member, also not in the reason; `commands: true` adds them"
 - `gate/test/hook.test.ts` › "the report to the owner's console: no command unless asked, also not inside the reason; cut to 300 characters; and the reason for a refusal"
-- `gate/src/hook.ts:397` has `export function reasonWithoutArguments(reason: string, r: HookResult): string {`
+- `gate/src/hook.ts:400` has `export function reasonWithoutArguments(reason: string, r: HookResult): string {`
 
 ## A hash in a public log
 

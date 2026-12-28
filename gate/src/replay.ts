@@ -403,12 +403,51 @@ export function identityFromPassport(verifier: Verifier | null, passport: unknow
   };
 }
 
+const isAmount = (v: unknown): boolean => typeof v === "number" && Number.isFinite(v);
+const isNames = (v: unknown): boolean => Array.isArray(v) && v.every((x) => typeof x === "string");
+const isMap = (v: unknown, good: (k: string, x: unknown) => boolean): boolean => typeof v === "object" && v !== null && !Array.isArray(v) && Object.entries(v).every(([k, x]) => good(k, x));
+const oneOf = (...names: string[]) => [(v: unknown) => names.includes(v as string), `one of ${names.join(", ")}`] as const;
+/** Every rule of a `MoneyPolicy`: is this value one of its kind, and what is. Any `mode` but "auto" sends every call to a
+ *  person, so no word there can open anything. */
+const POLICY_VALUES: Record<keyof MoneyPolicy, readonly [(v: unknown) => boolean, string]> = {
+  mode: [() => true, "auto or propose"],
+  perActionLimitCents: [isAmount, "a number of cents"],
+  dailyLimitCents: [isAmount, "a number of cents"],
+  maxActionsPerHour: [isAmount, "a number"],
+  allowedInstruments: [isNames, "a list of names"],
+  blockedCategories: [isNames, "a list of names"],
+  destructive: oneOf("allow", "review", "refuse"),
+  killSwitch: [(v) => typeof v === "boolean", "true or false"],
+  minTier: oneOf("L0", "L1", "L2", "L3", "L4"),
+  tierCeilingsCents: [(v) => isMap(v, (k, x) => /^L[0-4]$/.test(k) && isAmount(x)), "a number of cents for each tier it names (L0 to L4)"],
+  capability: [(v) => isMap(v, (_, x) => typeof x === "string" && x !== ""), "a name for each kind of action"],
+};
+
+/** What is wrong with a policy, in one sentence, or null. A rule of the wrong kind is one its writer believes in and nobody
+ *  keeps: a limit written "$1" held nothing back, and `destructive: "deny"` asked a person where it was meant to refuse. So a
+ *  policy with a fault decides nothing, and the hook then refuses the call. A name that starts with "_" is a note. */
+export function policyFault(policy: unknown): string | null {
+  if (typeof policy !== "object" || policy === null || Array.isArray(policy)) return "The policy is not an object.";
+  const p = policy as Record<string, unknown>;
+  for (const [k, v] of Object.entries(p)) {
+    if (k.startsWith("_") || v === undefined) continue;
+    if (!Object.hasOwn(POLICY_VALUES, k)) return `The policy names "${k}", which is not a rule here; the rules are ${Object.keys(POLICY_VALUES).join(", ")}.`;
+    const [good, is] = POLICY_VALUES[k as keyof MoneyPolicy];
+    if (!good(v)) return `The policy's "${k}" must be ${is}.`;
+  }
+  return null;
+}
+
 /** One decision. `usage` is what this agent has already done; `limitsUsage` the same, counted as if identity were no question. */
 export function decide(
   req: { action: MoneyAction; agent: { id: string; identity: ReplayIdentity }; policy: MoneyPolicy; usage?: ReturnType<UsageStore["get"]>; limitsUsage?: ReturnType<UsageStore["get"]> },
   opts: { now: Date },
 ): MoneyDecision {
   const { action, agent, policy } = req;
+  const fault = policyFault(policy);
+  if (fault) throw new Error(fault);
+  // A call that moves money needs both limits: a comparison with a limit that is not there holds nothing back.
+  if (action.kind !== "destructive") for (const k of ["perActionLimitCents", "dailyLimitCents"] as const) if (policy[k] === undefined) throw new Error(`The policy has no "${k}", and this call moves money.`);
   const { identity } = agent;
   const amount = action.amountCents;
   const build = (usage: ReturnType<UsageStore["get"]>) => {

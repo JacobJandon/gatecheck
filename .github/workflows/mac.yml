@@ -1,4 +1,4 @@
-# Does it work on a Mac? Nobody has tried one, so GitHub's own Mac is asked. Started by hand, never by a push: it answers a
+# Does it work on a Mac? We have none, so GitHub's own Mac is asked. Started by hand, never by a push: it answers a
 # question and does not guard a change. Claude Code is installed for it, no account is used, and no model is called: the
 # self-test plays the model itself.
 name: mac
@@ -38,4 +38,11 @@ jobs:
           ! grep -q agent-hook "$p/.claude/settings.local.json" 2>/dev/null
       - name: the tests of the hook, on this system
         if: always()
-        run: npm ci && cd gate && node --import ./test/tidy.ts --test test/*.test.ts 2>&1 | tail -60
+        run: |
+          npm ci && cd gate
+          node --import ./test/tidy.ts --test --test-reporter=tap test/*.test.ts > ../tests.tap 2>&1 && failed=0 || failed=$?
+          echo "== each test that failed, and what it said"
+          grep -A 40 -E "^ *not ok " ../tests.tap || echo "none"
+          echo "== the count"
+          grep -E "^# (tests|pass|fail|skipped|duration_ms) " ../tests.tap
+          exit "$failed"

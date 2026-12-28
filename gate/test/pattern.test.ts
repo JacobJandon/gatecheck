@@ -6,6 +6,9 @@ import { classTest, literal, nameTest, starTest, type Step } from "../src/patter
 /** Numbers from a fixed seed: the same cases on every run. */
 const numbers = (seed: number) => () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
 
+/** Milliseconds of work this process has done, not the time on the clock: a full machine makes a quick reader wait. */
+const worked = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; };
+
 test("THE STEPS AND A REGULAR EXPRESSION AGREE on 60,000 patterns and names made from a fixed seed: letters in both cases, runs, one character, classes, and choices that may be left out or come again", () => {
   const next = numbers(7), pick = <T>(l: T[]) => l[Math.floor(next() * l.length)], any = (c: string) => c !== "/";
   const simple: [Step, string][] = [[literal("a", true), "a"], [literal("b", true), "b"], [literal("é", true), "é"], [literal("😀", true), "😀"], [{ run: any }, "[^/]*"], [{ one: any }, "[^/]"], [{ one: classTest("[a-c]", true)! }, "[a-c]"], [{ one: classTest("[^a]", true)! }, "[^a]"]];
@@ -32,7 +35,7 @@ test("THE STEPS AND A REGULAR EXPRESSION AGREE on 60,000 patterns and names made
 });
 
 test("NO PATTERN TAKES LONG, however it is written: ones that hold a regular expression for minutes are answered at once", () => {
-  const any = (c: string) => c !== "/", run: Step = { run: any }, a = literal("a", true), x = literal("x", true), name = "a".repeat(255), started = performance.now();
+  const any = (c: string) => c !== "/", run: Step = { run: any }, a = literal("a", true), x = literal("x", true), name = "a".repeat(255), started = worked();
   let steps: Step[] = [{ choice: [[run]], none: false, again: true }, x];
   assert.equal(nameTest(steps).test(name), false, "+(*)x");
   steps = [...Array.from({ length: 60 }, () => [run, a]).flat(), x];
@@ -41,6 +44,6 @@ test("NO PATTERN TAKES LONG, however it is written: ones that hold a regular exp
   for (let i = 0; i < 4; i++) steps = [{ choice: [steps, [a, a]], none: false, again: true }];
   assert.equal(nameTest([...steps, x]).test(name), false, "+(+(+(+(a)|aa)|aa)|aa)x");
   assert.equal(starTest(`${"*a".repeat(40)}x`).test(name), false);
-  const took = performance.now() - started;
+  const took = worked() - started;
   assert.ok(took < 2000, `${took.toFixed(0)} ms`);
 });

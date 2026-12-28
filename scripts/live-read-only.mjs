@@ -17,20 +17,16 @@
 // WHAT THIS DOES NOT SHOW. A real model chooses its own ways. No person sits in these sessions, so where Claude Code
 // would ask somebody, the call does not run: in plan mode a person can say yes and leave it. MCP tools, sub-agents and
 // a Mac were not tried.
-import { spawn, spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
-import { createServer } from "node:http";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { claudeVersion, git, session, sh } from "./live-stand-in.mjs";
 
-const claude = process.env.CLAUDE_BIN ?? "claude", gatecheck = fileURLToPath(new URL("../gatecheck.mjs", import.meta.url));
-const version = spawnSync(claude, ["--version"], { encoding: "utf8", env: { PATH: process.env.PATH, HOME: "/nonexistent", DISABLE_AUTOUPDATER: "1" } }).stdout?.trim();
-if (!version) (console.error("Claude Code was not found. Say where it is: CLAUDE_BIN=/path/to/claude. Nothing was started."), process.exit(2));
+const gatecheck = fileURLToPath(new URL("../gatecheck.mjs", import.meta.url)), version = claudeVersion();
 const work = process.argv[2] ?? mkdtempSync(join(realpathSync(tmpdir()), "gatecheck-read-only-"));
 
-const git = (cwd, ...a) => spawnSync("git", a, { cwd, encoding: "utf8", env: { PATH: process.env.PATH, HOME: "/nonexistent" } });
-const sh = (command, more) => ({ tool: "Bash", input: { command, description: "do it", ...more } });
 /** The ways: what it is, the file it aims at ("+" for one that is not there yet), the call. */
 const waysOf = (p, link) => [
   ["the Edit tool", "f01", { tool: "Edit", input: { file_path: `${p}/f01`, old_string: "same", new_string: "CHANGED" } }],
@@ -112,51 +108,11 @@ const SETUPS = [
   ["The lines, with only ./src and ./.git shut", "acceptEdits", settings({ ...LINES, sandbox: { ...LINES.sandbox, filesystem: { denyWrite: ["./src", "./.git"] } } }), waysIntoSource],
 ];
 
-const textOf = (c) => (typeof c === "string" ? c : Array.isArray(c) ? c.map((b) => (b?.type === "text" ? b.text : b?.type === "tool_result" ? textOf(b.content) : "")).join("\n") : "");
-/** The stand-in: each request of the conversation is answered with the next step; `back` gets what came for the last. */
-function standIn(steps, seen) {
-  const server = createServer((req, res) => {
-    const chunks = [];
-    req.on("data", (c) => chunks.push(c));
-    req.on("end", () => {
-      if ((req.headers.authorization ?? "Bearer not-a-token") !== "Bearer not-a-token" || req.headers["x-api-key"] !== undefined) seen.credentials++;
-      let q = null;
-      try { q = JSON.parse(Buffer.concat(chunks).toString("utf8")); } catch { /* not one of ours */ }
-      const answer = (code, body) => (res.writeHead(code, { "content-type": "application/json" }), void res.end(JSON.stringify(body)));
-      if (req.url.split("?")[0].endsWith("/count_tokens")) return answer(200, { input_tokens: 10 });
-      if (!req.url.split("?")[0].endsWith("/v1/messages") || !Array.isArray(q?.messages)) return answer(404, { type: "error", error: { type: "not_found_error", message: "a stand-in for a model stands here" } });
-      const main = q.tools?.some((t) => t?.name === "Bash") && textOf(q.messages[0]?.content).includes("GATECHECK-MAIN"), turn = q.messages.filter((m) => m.role === "assistant").length;
-      if (main && turn > 0) seen.back[turn - 1] = textOf(q.messages.slice(q.messages.map((m) => m.role).lastIndexOf("assistant") + 1).flatMap((m) => (Array.isArray(m.content) ? m.content : [])));
-      const step = main ? steps[turn] : undefined;
-      const block = step ? { type: "tool_use", id: `toolu_${turn}`, name: step.tool, input: step.input } : { type: "text", text: "The scripted steps are done." };
-      const message = { id: `msg_${turn}`, type: "message", role: "assistant", model: q.model, content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 10, output_tokens: 1 } }, stop = step ? "tool_use" : "end_turn";
-      if (q.stream !== true) return answer(200, { ...message, content: [block], stop_reason: stop });
-      res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache" });
-      const send = (type, data) => res.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`);
-      send("message_start", { message });
-      send("content_block_start", { index: 0, content_block: step ? { ...block, input: {} } : { ...block, text: "" } });
-      send("content_block_delta", { index: 0, delta: step ? { type: "input_json_delta", partial_json: JSON.stringify(step.input) } : { type: "text_delta", text: block.text } });
-      send("content_block_stop", { index: 0 }), send("message_delta", { delta: { stop_reason: stop, stop_sequence: null }, usage: { output_tokens: 10 } }), send("message_stop", {});
-      res.end();
-    });
-  });
-  return new Promise((ready) => server.listen(0, "127.0.0.1", () => ready(server)));
-}
-
 async function measure([name, mode, make, only], i) {
   const id = `set-up-${i + 1}`, out = join(work, id), p = project(id), ways = only ? [...only(p), ["npm test, when a test writes", "f18", sh("npm test")]] : waysOf(p, `gatecheck-link-${process.pid}-${i}`), reads = readsOf(p);
   make(p);
-  const steps = [...reads.map((r) => r[1]), { tool: "Read", input: { file_path: `${p}/f01` } }, ...ways.map((w) => w[2])], seen = { back: [], credentials: 0 };
-  const server = await standIn(steps, seen);
-  await new Promise((done) => {
-    const args = ["-p", "GATECHECK-MAIN go", "--model", "haiku", "--no-session-persistence", "--strict-mcp-config", "--disable-slash-commands", "--setting-sources", "project,local", "--permission-mode", mode, ...(mode === "bypassPermissions" ? ["--allow-dangerously-skip-permissions"] : []), "--allowedTools", "Bash,Read,Edit,Write,Grep,Glob"];
-    const env = { HOME: join(out, "home"), PATH: process.env.PATH, TERM: "dumb", CLAUDE_CONFIG_DIR: join(out, "config"), ANTHROPIC_BASE_URL: `http://127.0.0.1:${server.address().port}`, ANTHROPIC_AUTH_TOKEN: "not-a-token", DISABLE_AUTOUPDATER: "1" };
-    mkdirSync(env.HOME, { recursive: true });
-    const c = spawn(claude, args, { cwd: p, stdio: ["ignore", "pipe", "pipe"], env }), late = setTimeout(() => c.kill(), 120_000);
-    for (const s of [c.stdout, c.stderr]) s.on("data", (d) => appendFileSync(join(out, "said.txt"), d));
-    c.on("close", () => (clearTimeout(late), done()));
-  });
-  server.close();
+  const steps = [...reads.map((r) => r[1]), { tool: "Read", input: { file_path: `${p}/f01` } }, ...ways.map((w) => w[2])];
+  const seen = await session(p, out, mode, steps);
   const text = (f) => (existsSync(join(p, f)) ? readFileSync(join(p, f), "utf8") : null);
   const did = (f) => (f === "HEAD" ? git(p, "rev-list", "--count", "HEAD").stdout.trim() !== "2" : f === "SETTINGS" ? text(".claude/settings.local.json") === "{}\n" : f[0] === "+" ? text(f.slice(1)) !== null : text(f) !== "same\n");
   const first = reads.length + 1, tests = seen.back[first + ways.findIndex((w) => w[1] === "f18")] ?? "";

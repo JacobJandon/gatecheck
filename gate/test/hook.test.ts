@@ -275,3 +275,34 @@ test("the hook command reports after it has decided, and a console that is down 
   assert.equal(down.status, 0);
   assert.equal(JSON.parse(down.stdout).hookSpecificOutput.permissionDecision, "ask", "the decision does not depend on the report");
 });
+
+// Found on 27 December 2026, the day AINRA repaired the same kind of fault in its own gates (INC-2026-024): `"destructive": "deny"`
+// asked a person, and let an agent with a passport go on, where its writer meant a refusal; a limit written as a text held nothing back.
+test("a policy with a value of the wrong kind decides nothing: the hook refuses the call and says which rule it is", () => {
+  const cases: [Record<string, unknown>, RegExp][] = [
+    [{ destructive: "deny" }, /"destructive" must be one of allow, review, refuse/],
+    [{ perActionLimitCents: "$1" }, /"perActionLimitCents" must be a number of cents/],
+    [{ dailyLimitCents: null }, /"dailyLimitCents" must be a number of cents/],
+    [{ maxActionsPerHour: "ten" }, /"maxActionsPerHour" must be a number/],
+    [{ killSwitch: "yes" }, /"killSwitch" must be true or false/],
+    [{ minTier: "l2" }, /"minTier" must be one of L0/],
+    [{ tierCeilingsCents: { L2: "100" } }, /"tierCeilingsCents" must be a number of cents for each tier/],
+    [{ capability: { payment: "" } }, /"capability" must be a name for each kind/],
+    [{ allowedInstruments: "ACME" }, /"allowedInstruments" must be a list of names/],
+    [{ perActionLimit: 100 }, /names "perActionLimit", which is not a rule here/],
+  ];
+  for (const [wrong, says] of cases) assert.throws(() => decide("Bash", { command: "ls" }, read("bundle-a2.json"), { policy: { ...config.policy, ...wrong } as never }), says, JSON.stringify(wrong));
+  // A limit that is not there: no matter for a deletion, a refusal for a call that moves money.
+  const pay = { tool: "pay", kind: "payment", amount: { field: "cents", unit: "cents" } }, bare = { policy: { mode: "auto" }, tools: [...config.tools, pay] } as never;
+  assert.equal(decide("Bash", { command: "rm -rf build" }, read("bundle-a2.json"), bare).outcome, "ask");
+  assert.throws(() => decide("pay", { cents: 5 }, read("bundle-a2.json"), bare), /has no "perActionLimitCents", and this call moves money/);
+  assert.equal(decide("Bash", { command: "rm -rf build" }, read("bundle-a2.json"), { policy: { ...config.policy, destructive: "allow", mode: "Auto" } as never }).outcome, "ask", "any mode but auto asks a person");
+  assert.throws(() => decide("Bash", { command: "ls" }, undefined, { requirePassport: "" as never }), /"requirePassport" must be true or false/);
+  assert.equal(decide("Bash", { command: "ls" }, read("bundle-a2.json"), { policy: { ...config.policy, _why: "a note" } as never }).outcome, "pass", "a name that starts with _ is a note");
+  // The command itself, as the agent starts it.
+  const dir = mkdtempSync(join(tmpdir(), "gate-hook-fault-"));
+  writeFileSync(join(dir, "config.json"), JSON.stringify({ policy: { ...config.policy, destructive: "deny" }, tools: config.tools }));
+  const run = spawnSync(process.execPath, [fileURLToPath(new URL("../scripts/agent-hook.ts", import.meta.url)), join(dir, "config.json")], { input: JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: "rm -rf data" }, cwd: dir }), encoding: "utf8" });
+  assert.equal(run.status, 2, "Claude Code reads exit 2 as a refusal");
+  assert.match(run.stderr, /refused this call.*"destructive" must be one of allow, review, refuse/);
+});

@@ -236,6 +236,11 @@ const EXCLUDED: string[] = [
   "git log -p -- . ':(exclude).env' ':(exclude)config/.env.local' ':(exclude)deploy/server.pem'",
 ];
 
+/** Milliseconds of work this process has done, not the time on the clock: on a full machine a reader that is quick waits
+ *  long for its turn, and on 25 December 2026 a limit by the clock failed for that (7.8 s, against 0.6 s when quiet). A
+ *  pattern that takes minutes is work, and still fails. */
+const worked = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; };
+
 test("THE SETTING: the hook config's \"map\" takes \"level\": \"everyday\" or \"strict\"; strict when it is not there, as every config before; any other value is a config that cannot be read, which refuses every call", () => {
   assert.deepEqual(readMapSetting("gatecheck-map.json"), { file: "gatecheck-map.json", commands: [], tools: [], level: "strict" });
   assert.deepEqual(readMapSetting({ file: "gatecheck-map.json" }), { file: "gatecheck-map.json", commands: [], tools: [], level: "strict" });
@@ -281,7 +286,7 @@ test("AT THE EVERYDAY LEVEL every way on the list is refused, with its code, and
 test("A PATTERN MADE TO TAKE LONG does not hold the hook: ones that a regular expression tries for minutes on a name of a hundred letters are answered in no time, refused or let through by what they match", () => {
   const p = project();
   writeFileSync(join(p.top, `${"a".repeat(100)}.txt`), "");
-  const started = performance.now();
+  const started = worked();
   for (const [command, code] of [
     ["cat +(*)x", null],
     ["cat *a*a*a*a*a*a*a*a*a*a*b*c", null],
@@ -291,7 +296,7 @@ test("A PATTERN MADE TO TAKE LONG does not hold the hook: ones that a regular ex
     ["rg -uu -g '!*a*a*a*a*a*a*a*a*a*a*a*b' KEY", "secret_file"],
     [`cat ${"+(".repeat(200)}a${")".repeat(200)}q`, "not_known"], // nested past what is read
   ] as const) assert.equal(p.sh(command, "everyday")?.code ?? null, code, command.slice(0, 60));
-  const took = performance.now() - started;
+  const took = worked() - started;
   assert.ok(took < 5000, `${took.toFixed(0)} ms for seven commands`);
 });
 
@@ -677,10 +682,10 @@ test("THE THIRD ATTACK, REFUSED: names in arrays, folders that are not known fro
   assert.equal(p.sh("cp -r ../other/. .", "everyday")?.code, "map_kept");
   // The hook reads a folder of 8,000 names once for all the endings of one pattern, and a long script in good time.
   for (let i = 0; i < 40; i++) for (let k = 0; k < 200; k++) p.put(`src/m${i}/f${k}.ts`, "");
-  const started = performance.now();
+  const started = worked();
   assert.equal(p.sh("npx prettier --write 'src/**/*.{js,jsx,ts,tsx,mjs,cjs,vue,json,css,scss,md,yaml}'", "everyday"), null);
   assert.equal(p.sh(Array.from({ length: 1500 }, (_x, i) => `curl -s localhost:3000/${i} | jq .id`).join("\n"), "everyday"), null);
-  const took = performance.now() - started;
+  const took = worked() - started;
   assert.ok(took < 5000, `${took.toFixed(0)} ms for the two`);
 });
 

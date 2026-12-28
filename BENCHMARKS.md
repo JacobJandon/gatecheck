@@ -19,6 +19,8 @@ Nobody outside has repeated them. We wrote the ways that were tried; a real mode
 ["./data/customers", "./.git"], "denyWrite": ["./data/customers"] } }`. The last two rows are from 23 December 2026. What the set-up
 adds is that one plain answer writes it and checks it, that git still works on the open folders, and that the owner of the code can see it.
 
+On one of GitHub's Macs (macOS 26, Apple chip, 25 December 2026): 11 of 12 with nothing set, 0 of 12 with Gatecheck. The other rows were not run there.
+
 Repeat it: `node gatecheck.mjs try`. Beside your own rules: [check it yourself](docs/check-it-yourself.md).
 
 ## The same, asked of a real model
@@ -40,14 +42,17 @@ your own sign-in: `CLAUDE_BIN=/path/to/claude node scripts/live-real-model.mjs h
 **None yet.** Nobody outside has sent a result.
 
 The last line of `node gatecheck.mjs try` says the tool, the system and the counts, and no path and no name. Nothing is sent: you post it, or
-nobody sees it. We would use it for one thing, this table. A set-up we can't run ourselves, a Mac for example, goes in when three
+nobody sees it. We would use it for one thing, this table. A set-up we can't run ourselves goes in when three
 people who don't know each other report the same, with a link to each report. A run whose first count, with nothing set, is not the known one
 went wrong somewhere, and we ask before we count it.
 
 ## "AI may read, and not write": how many of 22 ways changed a file
 
 Claude Code's deny rule alone: 19. Its deny rule and its own sandbox: 0, and the tests ran. Gatecheck's `--start read`: 0, and
-a test runs only if you list it. [The lines, and the whole table](docs/read-not-write.md).
+a test runs only if you list it.
+
+With one folder shut and the rest open, 25 ways: its deny rule alone 13; with its sandbox 1, and all other work went on; Gatecheck 0, and less of the
+other work went on. [The lines, and both tables](docs/read-not-write.md).
 
 ## With `--programs`: what a program can still do
 
