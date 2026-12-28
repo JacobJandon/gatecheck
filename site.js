@@ -79,7 +79,7 @@ new IntersectionObserver(([e]) => { inView = e.isIntersecting; turn(); }, { thre
 }
 const ways = $(".ways"); let waiting = [];
 if (moves) {
-waiting = $$("main h2, .tale .pic, .big, .cmds li, .chapters, .side, .sheet, .six li, .checks li, details").filter((e) => !e.closest(".answer, .doc") && e.getBoundingClientRect().top > innerHeight);
+waiting = $$("main h2, .tale .pic, .big, .cmds li, .chapters, .side, .sheet, .six li, .checks li, details").filter((e) => !e.closest(".answer, .doc, .lines") && e.getBoundingClientRect().top > innerHeight);
 const come = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; come.unobserve(e.target); e.target.classList.add("go"); e.target.classList.remove("w8"); setTimeout(() => e.target.classList.remove("go"), 800); }), { rootMargin: "0px 0px -8% 0px" });
 waiting.forEach((e) => { e.classList.add("w8"); come.observe(e); });
 if (ways && ways.getBoundingClientRect().top > innerHeight * .8) {

@@ -6,6 +6,7 @@ The self-test, on your own machine: `git clone https://github.com/JacobJandon/ga
 
 ## Pages
 
+- [What did your client say about AI?](https://jacobjandon.github.io/gatecheck/lines.html): lines for an AI tool's own settings, and a message to the client; measured for Claude Code on Linux only
 - [Docs](https://jacobjandon.github.io/gatecheck/docs.html): how to try it, how to set an answer, how we counted, what it does not do
 - [The code](https://github.com/JacobJandon/gatecheck)
 - [Everything that does not work yet](https://github.com/JacobJandon/gatecheck/blob/main/docs/what-does-not-work-yet.md)
