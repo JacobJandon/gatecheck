@@ -217,6 +217,26 @@ function answerProblem(v: Record<string, unknown>, more: string[]): string | nul
   return null;
 }
 
+/** A name that one object of a JSON text holds twice, in a few words, or null when there is none. A program reads the
+ *  last one and a person may stop at the first: `"rest"` written once with "no" and again with "change" looks closed
+ *  and opens. `JSON.parse` keeps no trace of it, so it is asked of the text. For a text that JSON.parse has taken. */
+export function writtenTwice(text: string): string | null {
+  const open: (Set<string> | null)[] = [];
+  let before = "";
+  for (const [t] of text.matchAll(/"[^"\\]*(?:\\.[^"\\]*)*"|[{}[\]:]/g)) {
+    if (t === "{") open.push(new Set());
+    else if (t === "[") open.push(null);
+    else if (t === "}" || t === "]") open.pop();
+    else if (t === ":") {
+      const names = open[open.length - 1]!, name = JSON.parse(before) as string;
+      if (names.has(name)) return `"${line(name, 40)}" is written twice in one place`;
+      names.add(name);
+    }
+    before = t;
+  }
+  return null;
+}
+
 /** What is wrong with a map, in a few words, or null when it reads. A map that does not read opens nothing. */
 export function mapProblem(v: unknown): string | null {
   if (!isObject(v)) return "it is not an object";

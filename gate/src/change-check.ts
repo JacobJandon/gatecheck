@@ -57,7 +57,7 @@
 // Node's own modules only, and only files that keep to that (map.ts, pattern.ts, repository.ts, rules.ts, hybrid.ts, ml-dsa65.js): the check is copied into the client's repository and run there with no package installed (CHECK_FILES).
 import { createHash } from "node:crypto";
 import { checkEnvelope, ed25519Fingerprint, readKey, type HybridKeyJson, type HybridSigJson, type PlainKeyJson, type PlainSigJson, type SuiteReason } from "./hybrid.ts";
-import { ANSWER_WORDS, MAP_FILE, answerFor, mapFingerprint, mapProblem, mapStop, mapStopUnder, type Act, type Answer, type MapCode, type ProjectMap } from "./map.ts";
+import { ANSWER_WORDS, MAP_FILE, answerFor, mapFingerprint, mapProblem, mapStop, mapStopUnder, writtenTwice, type Act, type Answer, type MapCode, type ProjectMap } from "./map.ts";
 import { approvalStop, type RepositoryApproval } from "./repository.ts";
 import { canonicalJson } from "./rules.ts";
 
@@ -235,6 +235,8 @@ export function readStatement(text: string, nowMs: number = Date.now()): { state
   } catch {
     return { state: "unreadable", why: "it is not JSON" };
   }
+  const twice = writtenTwice(text);
+  if (twice !== null) return { state: "unreadable", why: twice };
   if (!isObject(file) || !only(file, ["statement", "signature"])) return { state: "unreadable", why: "it is not a statement and its signature" };
   const bad = statementProblem(file.statement);
   if (bad !== null) return { state: "unreadable", why: bad };
@@ -399,7 +401,7 @@ function statementReading(i: CheckInput, map: ProjectMap, mapPrint: string): { s
   if (i.keys.state === "read") {
     try {
       keys = JSON.parse(i.keys.text);
-      keysBad = keysProblem(keys);
+      keysBad = writtenTwice(i.keys.text) ?? keysProblem(keys);
     } catch {
       keysBad = "it is not JSON";
     }
@@ -441,7 +443,7 @@ export function changeCheck(i: CheckInput): CheckResult {
   if (i.map.state === "read") {
     try {
       mapValue = JSON.parse(i.map.text);
-      mapBad = mapProblem(mapValue);
+      mapBad = writtenTwice(i.map.text) ?? mapProblem(mapValue);
     } catch {
       mapBad = "it is not JSON";
     }

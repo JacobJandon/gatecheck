@@ -52,7 +52,7 @@ There is no reward programme. No time for a fix is promised: this is test-mode s
 These are limits, not secrets. `docs/what-does-not-work-yet.md` and `docs/what-we-collect.md` ("What is not
 proven, and what is not yet true") list them. For example:
 
-- whoever can edit the AI tool's settings file can take the hook out;
+- whoever can edit the AI tool's settings file can take the hook out. Without `--programs` that may include a program the AI runs;
 - the read-only list reads the text of a command and does not watch what runs;
 - the key that signs the lines is a file on the developer's machine, and whoever holds it can sign anything;
 - of the six AI tools, Claude Code has run in real sessions. Codex, Gemini CLI, Qwen Code and OpenCode have run

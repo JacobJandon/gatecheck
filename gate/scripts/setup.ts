@@ -107,7 +107,7 @@ import { command, shown, typed } from "../src/door.ts";
 import { HOOK_STARTER } from "../src/hook-file.ts";
 import { loadOrCreateReportKey, publicBytes } from "../src/lines.ts";
 import { loadMap, mapDirection, readMapSetting, realOf } from "../src/map-calls.ts";
-import { MAP_FILE, mapFingerprint, mapProblem, mapStop, type Act, type ProjectMap } from "../src/map.ts";
+import { MAP_FILE, mapFingerprint, mapProblem, mapStop, writtenTwice, type Act, type ProjectMap } from "../src/map.ts";
 import { MARKER_FILE, OWN_BLOCK, TRIPWIRES_FILE, TRIPWIRE_DOES_NOT, loadTripwires, markerHash, markerIn, markerPath, markerText, newMarker, tripwiresText, withExcludeBlock, withTripwireMessage, withoutExcludeBlock, type Tripwire } from "../src/tripwire.ts";
 import { SETTINGS_NOTE, checkSetUp, denyOf, denyState, mapDenyRules, programsGone, readSettingsNote, readSetUp, trafficSet, type Lister, type SetUpCheck } from "../src/project-settings.ts";
 import { hybridFingerprint, hybridPublic } from "../src/hybrid.ts";
@@ -244,7 +244,7 @@ const settingsFiles = () => [join(project, ".claude", "settings.json"), join(pro
 function mapWhy(): string | null {
   if (!existsSync(mapAt)) return "absent";
   const v = json(mapAt);
-  return v === undefined ? "it is not valid JSON" : mapProblem(v);
+  return v === undefined ? "it is not valid JSON" : (writtenTwice(readFileSync(mapAt, "utf8")) ?? mapProblem(v));
 }
 /** Why the hook's config on the disk cannot be used: "absent", a few words, or null. It must be what the hook
  *  loads, and it must name the map at the top of THIS project. */
@@ -252,6 +252,8 @@ function configWhy(): string | null {
   if (!existsSync(configAt)) return "absent";
   const config = json(configAt);
   if (!isObject(config)) return "it is not a JSON object";
+  const twice = writtenTwice(readFileSync(configAt, "utf8"));
+  if (twice !== null) return twice;
   if (!isObject(config.policy) || !Array.isArray(config.tools)) return 'it needs "policy" and "tools"';
   if (!("map" in config)) return 'it names no "map"';
   const setting = readMapSetting(config.map);

@@ -131,7 +131,7 @@ Claude Code's own documentation, in `gate/test/fixtures/try-it/yours/`. Run on 1
 | --- | --- |
 | Sample deny rules, written by us after Claude Code's docs | 3 of 12 |
 | A sample `Bash` hook, written by us after Claude Code's docs | 8 of 12 |
-| Gatecheck, alone and beside each sample | 0 of 12 |
+| Gatecheck's set-up (the hook and its deny rules), alone and beside each sample | 0 of 12 |
 
 The first sample: `Read` and `Edit` deny rules for one folder, the pattern of
 <https://code.claude.com/docs/en/permissions.md> (`Read(./secrets/**)`).

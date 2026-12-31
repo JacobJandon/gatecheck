@@ -1,7 +1,7 @@
 // The map of folders (src/map.ts): the three answers, the closest folder, and everything that must stay closed.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ANSWER_WORDS, answerFor, mapFingerprint, mapPathProblem, mapProblem, mapStop, mapStopUnder, type ProjectMap } from "../src/map.ts";
+import { ANSWER_WORDS, answerFor, mapFingerprint, mapPathProblem, mapProblem, mapStop, mapStopUnder, writtenTwice, type ProjectMap } from "../src/map.ts";
 
 const AT = new Date("2026-12-15T12:00:00Z");
 const approval = { by: "the client's head of engineering", on: "2026-12-10", until: "2026-12-31T00:00:00Z" };
@@ -121,4 +121,13 @@ test("the fingerprint is the same for another order of the keys, and another for
   assert.equal(mapFingerprint({ folders, ...others }), mapFingerprint(MAP));
   assert.match(mapFingerprint(MAP), /^[0-9a-f]{64}$/);
   assert.notEqual(mapFingerprint({ ...MAP, rest: { ai: "no" } }), mapFingerprint(MAP));
+});
+
+test("a name written twice in one object is found, however it is spelled; the same name in two objects is not one", () => {
+  for (const [text, says] of [
+    ['{"rest":{"ai":"no"},"rest":{"ai":"only","may":"change"}}', '"rest" is written twice in one place'],
+    ['{"a":[{"b":1,"\\u0062":2}]}', '"b" is written twice in one place'],
+    ['{"a":{"x":1},"c":[1,{"y":{}}],"a":2}', '"a" is written twice in one place'],
+  ] as const) assert.equal(writtenTwice(text), says);
+  for (const text of ['{"a":{"a":{"a":1}},"b":{"a":2}}', '[{"a":1},{"a":1}]', '{"a":"a","b":"\\"a\\":1, {[:","A":":"}', "[]", '"a:a"', "7", JSON.stringify({ a: "}{", b: ["a", "a"], "a:": 1 })]) assert.equal(writtenTwice(text), null, text);
 });

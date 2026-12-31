@@ -21,6 +21,7 @@ command it runs, and Gatecheck answers "go on" or "refused".
 - **Both ways.** Close the whole project, open one folder, or have everything wait for a person's yes.
 - **On your own machine.** No account and no server. By default the hook sends nothing.
 - **For both sides.** Whoever owns the code gives the answer. Whoever works in it types it once.
+  Only want the lines for Claude Code's own settings? The website (its address stands in "About") has a page that writes them.
 
 > [!IMPORTANT]
 > **Test mode only.** Nobody outside its two makers has used it or reviewed it. Test it yourself before you count on it.
@@ -39,8 +40,7 @@ node gatecheck.mjs try
 It starts your own Claude Code in a small test project that it makes itself, and tries 12 ways to read a closed file. No real AI model is called. Your own settings and account are not used.
 
 **Then tell us, in the "Issues" tab:** the last line it printed or the first error, what got in your way, and which files you
-would want closed, and for whom. An issue is public: leave out real names and keys. A way through to a closed file goes to us
-[in private](SECURITY.md).
+would want closed, and for whom. An issue is public: leave out real names and keys. A way through goes to us [in private](SECURITY.md).
 
 ---
 
@@ -70,7 +70,7 @@ nothing can get through. More counts, and how to repeat each: [BENCHMARKS.md](BE
 | **A map of folders** | One answer for each folder: closed, read only, open, or ask first. Written in `gatecheck-map.json` |
 | **Secret files closed by name** | `.env` files, keys and tokens, wherever they stand in the project |
 | **Two walls in Claude Code** | The hook, and rules in Claude Code's own settings. The other AI tools have the hook alone |
-| **A third wall, if you ask for it** | With `--programs`, tests and scripts the AI runs cannot open a closed file either. Claude Code on Linux |
+| **A third wall, if you ask for it** | With `--programs`, Claude Code's own sandbox keeps closed files from the tests and scripts the AI runs too. Linux only. Git can still give out an old copy of a secret file that was committed |
 | **A set-up that reads itself back** | The last line is `READY` or `NOT READY`, and `undo` takes everything out |
 | **A signed log on your machine** | One line for each call and each decision. It stays with you |
 | **The check of a record** | A record you were given can be checked on your own computer with the network off |
@@ -78,7 +78,7 @@ nothing can get through. More counts, and how to repeat each: [BENCHMARKS.md](BE
 ## When to reach for it
 
 - **It is your code and others work in it.** You say what their AI tools may touch, and you can check a record yourself.
-- **You work in somebody's code.** They said no, ask first, or only this. You hold your tool to it and can show that you did.
+- **You work in somebody's code.** They said no, ask first, or only this. You set your tool to it and send them what you set. It does not show them that it was kept.
 - **It is your own project.** You want the AI to build with you and stay out of your keys.
 
 ## Close your secret files
@@ -88,7 +88,7 @@ node gatecheck.mjs setup /path/to/your/project --secrets
 ```
 
 The last line is `READY` or `NOT READY`. `npm test`, `node` and `git` still run. A secret file whose name is not on the list is not closed unless the map names it.
-The hook reads the command line, not what a program does, so a program the AI runs can still print a secret. Add `--programs` against that. It does not keep a
+The hook reads the command line, not what a program does, so a program the AI runs can still print a secret. `--programs` narrows that. It does not keep a
 secret file out of git: name it in `.gitignore`. Start a new session of Claude Code in the project afterwards.
 `node gatecheck.mjs check /path/to/your/project` reads the set-up back, and `undo` in place of `check` takes it out.
 [The list of names, and what it does not do](gate/examples/folder-map/README.md#keep-the-ai-out-of-your-secrets). Inside Claude
@@ -195,6 +195,6 @@ Apache License, Version 2.0: see [LICENSE](LICENSE) and [NOTICE](NOTICE). Built 
 ## An agent that is switched off
 
 In this repository the line below is shown with test agents only: giving an agent its identity and switching it off
-take a registrar, which is not here.
+take a registrar, which is not here. A machine that is offline learns of a new switch-off only when a newer status file reaches it.
 
-An agent whose owner switched it off is refused its next call, checked offline on your own machine, with no one in the middle.
+Once your machine holds the news that an agent's owner switched it off, that agent is refused its next call, checked offline, with no one in the middle.

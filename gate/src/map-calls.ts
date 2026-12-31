@@ -64,7 +64,7 @@ import { createHash } from "node:crypto";
 import { accessSync, constants, existsSync, lstatSync, readFileSync, readdirSync, readlinkSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, resolve } from "node:path";
-import { ANSWER_WORDS, DEPENDENCIES, MAP_CODE_WORDS, MAP_FILE, answerFor, mapFingerprint, mapProblem, mapStop, mapStopUnder, secretOf, secretSpelled, secretsRuledOut, type Act, type MapCode, type MapStop, type ProjectMap } from "./map.ts";
+import { ANSWER_WORDS, DEPENDENCIES, MAP_CODE_WORDS, MAP_FILE, answerFor, mapFingerprint, mapProblem, mapStop, mapStopUnder, secretOf, secretSpelled, secretsRuledOut, writtenTwice, type Act, type MapCode, type MapStop, type ProjectMap } from "./map.ts";
 import { CLOSERS, OPENERS, notReadOnly } from "./read-only.ts";
 import { approvalStop } from "./repository.ts";
 import { shellParts, shellWords, type ShellPart } from "./shell.ts";
@@ -190,6 +190,8 @@ export function loadMap(setting: unknown, configAt: string): LoadedMap {
   } catch {
     return none("the map file is not valid JSON", top); // never the parser's own words: they quote the file
   }
+  const twice = writtenTwice(text);
+  if (twice !== null) return none(`in the map file ${twice}`, top);
   return { top, value, problem: null, fingerprint: isObject(value) ? mapFingerprint(value) : null, commands: s.commands, tools: s.tools, level: s.level, ...(s.programs ? { programs: true } : {}) };
 }
 

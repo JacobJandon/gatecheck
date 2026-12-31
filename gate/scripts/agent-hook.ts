@@ -71,7 +71,7 @@ import type { Verifier as PassportVerifier } from "@ainra/middleware";
 import { ADAPTERS, isAgentName, type AgentAdapter, type AgentCall, type HookAnswer } from "../src/agents.ts";
 import { HOOK_ALONE, STOP_WORDS, TRAFFIC_ENV, repositoryStop } from "../src/repository.ts";
 import type { HookConfig } from "../src/hook.ts";
-import { MAP_CODE_WORDS, type ProjectMap } from "../src/map.ts";
+import { MAP_CODE_WORDS, writtenTwice, type ProjectMap } from "../src/map.ts";
 import { QWEN_INSTRUCTIONS, denyRulesAt, loadMap, mapLogSummary, mapWholeStop, qwenBase } from "../src/map-calls.ts";
 import { isMissing } from "../src/packages.ts";
 import { loadTripwires } from "../src/tripwire.ts";
@@ -131,7 +131,10 @@ let config: HookConfig;
 /** Why a file could not be read, without its path: the agent hands a refusal's words to its model. */
 const whyNot = (e: unknown): string => (e as NodeJS.ErrnoException).code ?? (e as Error).message;
 try {
-  config = JSON.parse(readFileSync(configAt!, "utf8"));
+  const text = readFileSync(configAt!, "utf8");
+  config = JSON.parse(text);
+  const twice = writtenTwice(text);
+  if (twice !== null) throw new Error(twice);
   if (typeof config?.state === "string") config.state = fromHome(config.state);
   if (typeof config?.reportKey === "string") config.reportKey = fromHome(config.reportKey);
 } catch (e) {

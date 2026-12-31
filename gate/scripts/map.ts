@@ -30,7 +30,7 @@ import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { command as typedCommand, typed } from "../src/door.ts";
 import { PART_WORDS, mapDirection, partState, realOf, type PartState } from "../src/map-calls.ts";
-import { ALWAYS_KEPT, ANSWER_WORDS, MAP_FILE, mapFingerprint, mapProblem, type ProjectMap } from "../src/map.ts";
+import { ALWAYS_KEPT, ANSWER_WORDS, MAP_FILE, mapFingerprint, mapProblem, writtenTwice, type ProjectMap } from "../src/map.ts";
 
 const self = fileURLToPath(import.meta.url);
 const USAGE = `usage: map.ts new [<project folder>] [--rest no|ask|read|change] [--contact <role>]
@@ -63,7 +63,11 @@ const OWNER = "The owner of the code gives the answers: the client for the clien
 function readMap(): unknown {
   if (!existsSync(mapAt)) fail(`${mapAt} is not there. Start one with: ${typedCommand(self, ["new", typed(top)])}`);
   try {
-    return JSON.parse(readFileSync(mapAt, "utf8"));
+    const text = readFileSync(mapAt, "utf8"), map: unknown = JSON.parse(text), twice = writtenTwice(text);
+    if (twice === null) return map;
+    console.error(`${mapAt} cannot be read: ${twice}. A person may read the first one, a program reads the last. Take one out.`);
+    console.error("A map that cannot be read closes every folder: the hook refuses every call until it is mended.");
+    process.exit(1);
   } catch (e) {
     console.error(`${mapAt} is not valid JSON (${(e as Error).message}).`);
     console.error("A map that cannot be read closes every folder: the hook refuses every call until it is mended.");

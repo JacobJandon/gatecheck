@@ -269,6 +269,11 @@ test("SOMETHING UNREADABLE BLOCKS, and never quotes the prompt: an input that is
   assert.equal(gone.status, 2);
   assert.match(gone.stderr, /^Gatecheck stopped this prompt: its config could not be read \(ENOENT/);
   assert.deepEqual([JSON.parse(gone.stdout).decision, JSON.parse(gone.stdout).hookSpecificOutput.suppressOriginalPrompt], ["block", true]);
+  const twiceAt = join(f.dir, "twice.json");
+  writeFileSync(twiceAt, readFileSync(f.cfgAt, "utf8").trimEnd().replace(/}$/, ',"tools":[]}'));
+  const twice = hook(twiceAt, prompt());
+  assert.equal(twice.status, 2);
+  assert.match(twice.stderr, /its config could not be read \("tools" is written twice in one place\)/);
   writeFileSync(join(f.dir, "half.json"), '{"policy": {');
   const half = hook(join(f.dir, "half.json"), prompt());
   assert.equal(half.status, 2);

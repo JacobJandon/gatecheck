@@ -508,6 +508,9 @@ test("a tool that starts an agent or names no file is let through; an MCP tool a
 test("a map that is missing, unreadable or not valid closes every call, and so does a setting that cannot be read", () => {
   const cases: [string, unknown, RegExp][] = [
     ["not JSON", "{ not json", /not valid JSON/],
+    // JSON.parse keeps the last of two members with one name: a person reads "no" first, a program opens.
+    ["rest twice", JSON.stringify({ ...MAP, rest: { ai: "no" } }).replace(/}$/, ',"rest":{"ai":"only","may":"change"}}'), /"rest" is written twice in one place/],
+    ["a folder's answer twice, once spelled with a code", JSON.stringify({ gatecheck_map: 1, folders: [], rest: { ai: "no" } }).replace('"ai":"no"', '"ai":"no","\\u0061i":"only","may":"change"'), /"ai" is written twice in one place/],
     ["not a map", { folders: [] }, /gatecheck_map/],
     ["no rest", { gatecheck_map: 1, folders: [] }, /"rest" is missing/],
     ["an answer that is none of the three", { ...MAP, rest: { ai: "yes" } }, /"ai" is none of/],

@@ -180,7 +180,7 @@ test("README.md, the front page: at most 200 lines; it leads with the owner's li
   const linked = new Set(links(page));
   for (const f of pages()) assert.ok(linked.has(`docs/${f}`), `the front page links to docs/${f}`);
   // The last two lines: what the edge is shown with here, and the edge.
-  assert.equal(lines.at(-1), "An agent whose owner switched it off is refused its next call, checked offline on your own machine, with no one in the middle.");
+  assert.equal(lines.at(-1), "Once your machine holds the news that an agent's owner switched it off, that agent is refused its next call, checked offline, with no one in the middle.");
   assert.ok(flat(lines.slice(-5).join("\n")).includes("shown with test agents only: giving an agent its identity and switching it off take a registrar, which is not here."));
 });
 

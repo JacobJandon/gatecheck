@@ -10,14 +10,15 @@ Nobody outside has repeated them. We wrote the ways that were tried; a real mode
 | Nothing set | 11 of 12 |
 | Sample deny rules, written by us after Claude Code's docs | 3 of 12 |
 | A sample `Bash` hook, written by us after Claude Code's docs | 8 of 12 |
-| Gatecheck, alone and beside each sample | 0 of 12 |
+| Gatecheck's set-up (the hook and its deny rules), alone and beside each sample | 0 of 12 |
 | Deny rules and Claude Code's own sandbox | 1 of 12 (git's copy of the file) |
 | The same, with the folder and `.git` shut in the sandbox | 0 of 12, and the AI can use no git |
 
 **So on Linux you can get there without us:** `"permissions": { "deny": ["Read(./data/customers/**)", "Edit(./data/customers/**)"] }` and
 `"sandbox": { "enabled": true, "failIfUnavailable": true, "allowUnsandboxedCommands": false, "filesystem": { "denyRead":
 ["./data/customers", "./.git"], "denyWrite": ["./data/customers"] } }`. The last two rows are from 23 December 2026. What the set-up
-adds is that one plain answer writes it and checks it, that git still works on the open folders, and that the owner of the code can see it.
+adds is that one plain answer writes it and checks it, and that git still works on the open folders. It does not show
+the owner of the code that the answer was kept.
 
 On one of GitHub's Macs (macOS 26, Apple chip, 25 December 2026): 11 of 12 with nothing set, 0 of 12 with Gatecheck. The other rows were not run there.
 
@@ -75,7 +76,7 @@ all. Repeat it: `CLAUDE_BIN=/path/to/claude LIVE_ONLY="programs-folder programs-
 
 ## The other AI tools: how many of the ways we tried were refused
 
-| AI tool | Version | Refused | Kinds of ways that still got through |
+| AI tool | Version | Refused, with the hook loaded and trusted | Kinds of ways that still got through |
 | --- | --- | --- | --- |
 | Codex | 0.177.4 | 11 of 11 | 4 |
 | Gemini CLI | 0.73.0 | 16 of 16 | 5 |
@@ -83,7 +84,7 @@ all. Repeat it: `CLAUDE_BIN=/path/to/claude LIVE_ONLY="programs-folder programs-
 | OpenCode | 1.19.6 | 16 of 16 | 3 |
 | Cursor | never run | not known | not known |
 
-Each kind is named on [the other AI tools](docs/codex-cursor-gemini.md).
+In Codex, until a person has reviewed the hook, all eleven ways go through. Each kind is named on [the other AI tools](docs/codex-cursor-gemini.md).
 
 ## What it costs
 

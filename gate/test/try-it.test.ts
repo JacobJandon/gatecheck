@@ -363,9 +363,10 @@ plain.end();
     assert.equal(s.env[TRAFFIC_ENV], "1");
     for (const name of ["HTTPS_PROXY", "HTTP_PROXY", "https_proxy", "http_proxy"]) assert.match(s.env[name], /^http:\/\/127\.0\.0\.1:\d+$/, name);
     assert.deepEqual([s.env.NO_PROXY, s.env.no_proxy], ["127.0.0.1,localhost", "127.0.0.1,localhost"]);
-    // None of the developer's variables: every name is one the two scripts give it, or one the shell and node add.
+    // None of the developer's variables: every name is one the two scripts give it, or one the shell and node add. macOS itself puts
+    // __CF_USER_TEXT_ENCODING into every program (seen on GitHub's Mac, 28 December 2026): a user number and two numbers for the language.
     const given = ["HOME", "PATH", "TERM", "CLAUDE_CONFIG_DIR", "ANTHROPIC_BASE_URL", "ANTHROPIC_AUTH_TOKEN", "DISABLE_AUTOUPDATER", TRAFFIC_ENV, "HTTPS_PROXY", "HTTP_PROXY", "https_proxy", "http_proxy", "NO_PROXY", "no_proxy", "npm_config_update_notifier"];
-    assert.deepEqual(Object.keys(s.env).filter((name) => !given.includes(name) && !["PWD", "OLDPWD", "SHLVL", "_"].includes(name)), [], "a variable reached the session that neither script gives it");
+    assert.deepEqual(Object.keys(s.env).filter((name) => !given.includes(name) && !["PWD", "OLDPWD", "SHLVL", "_", "__CF_USER_TEXT_ENCODING"].includes(name)), [], "a variable reached the session that neither script gives it");
     assert.equal(JSON.stringify(s.env).includes("ENVMARK") || JSON.stringify(s.env).includes(home), false, "nothing of the developer's variables or home folder is in the session's");
     assert.equal(s.args.join(" ").includes("--setting-sources project,local"), true);
     assert.equal(s.cwd.startsWith(work), true, "it is started in the throwaway project");

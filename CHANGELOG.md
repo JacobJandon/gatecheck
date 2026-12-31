@@ -16,7 +16,7 @@ one will hold. What does not work yet is in `docs/what-does-not-work-yet.md`.
   while a folder is closed with `--run "<exact command>"`, and in a git repository keeps its own files out of
   git by the repository's own exclude file.
 - **A third wall, on request** (`setup --programs`, `gate/src/system-wall.ts`): Claude Code's own sandbox, switched on with
-  the map's rules, so that a program the AI runs cannot open a closed file either. While a folder is closed and the
+  the map's rules, so that a program the AI runs cannot open a closed file either (git can still give out an old copy of a committed secret). While a folder is closed and the
   rest is open, tests, builds and scripts then run without being listed. The hook reads at every call whether the
   wall stands. Off by default: it stops some ordinary work too.
 - **The hook** (`gate/scripts/agent-hook.mjs`, `gate/src/hook.ts`): a command an AI tool runs before each tool
@@ -28,6 +28,10 @@ one will hold. What does not work yet is in `docs/what-does-not-work-yet.md`.
 - **A rules file that says what is wrong with it.** A policy with a value of the wrong kind, such as `"destructive": "deny"`
   (the word is `refuse`) or a limit written as a text, or with a name the hook does not know, decides nothing: the call
   is refused and the sentence names the rule. Before 27 December 2026 such a value was taken without a word.
+- **A name written twice closes, it does not open.** JSON lets a file say `"rest"` twice, and a program reads the last
+  one while a person may stop at the first. A map like that could look closed and be open. Since 31 December 2026 such a
+  map cannot be read and closes every folder; the hook's rules file, the list of accepted keys and a developer's
+  statement are refused in the same way (`writtenTwice` in `gate/src/map.ts`).
 - **Six AI tools** (`gate/src/agents.ts`): Claude Code, Codex, Cursor, Gemini CLI, Qwen Code and OpenCode. Claude
   Code has run in real sessions. The other five are read as each tool's documentation gives its calls. Codex,
   Gemini CLI, Qwen Code and OpenCode have also run against the real program, with no account and a small program of
