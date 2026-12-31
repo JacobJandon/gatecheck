@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Your client's answer, in your AI tool's own settings</title>
-<meta name="description" content="Pick what your client said about AI. You get the lines for your AI tool's own settings and a message for your client. Nothing to install.">
+<title>Keep Claude Code out of a client's project: the settings lines</title>
+<meta name="description" content="Your client said no AI, ask first, or only some folders? Get the lines for Claude Code's own settings, and a message for your client.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light">
@@ -19,7 +19,7 @@
 <meta property="og:site_name" content="Gatecheck">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="What did your client say about AI?">
-<meta property="og:description" content="Pick the answer. You get the lines for your AI tool's own settings and a message for your client. Nothing to install.">
+<meta property="og:description" content="Your client said no AI, ask first, or only some folders? Get the lines for Claude Code's own settings, and a message for your client.">
 <meta property="og:url" content="https://jacobjandon.github.io/gatecheck/lines.html">
 <meta property="og:image" content="https://jacobjandon.github.io/gatecheck/share.png">
 <meta property="og:image:width" content="1200">
@@ -42,18 +42,14 @@
 <header class="top"><div class="bar-in">
   <a class="brand" href="index.html"><svg width="38" height="25" aria-hidden="true" focusable="false"><use href="#logo"/></svg>Gatecheck</a>
   <nav aria-label="Pages and places">
-    <a href="index.html#try">Three commands</a>
-    <a href="index.html#twelve">The test</a>
-    <a href="index.html#work">What I do</a>
-    <a href="index.html#questions">Questions</a>
     <a href="docs.html">Docs</a>
     <a class="gh" href="https://github.com/JacobJandon/gatecheck" aria-label="The code on GitHub"><svg class="logo" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><path d="M12 0c6.63 0 12 5.276 12 11.79-.001 5.067-3.29 9.567-8.175 11.187-.6.118-.825-.25-.825-.56 0-.398.015-1.665.015-3.242 0-1.105-.375-1.813-.81-2.181 2.67-.295 5.475-1.297 5.475-5.822 0-1.297-.465-2.344-1.23-3.169.12-.295.54-1.503-.12-3.125 0 0-1.005-.324-3.3 1.209a11.32 11.32 0 00-3-.398c-1.02 0-2.04.133-3 .398-2.295-1.518-3.3-1.209-3.3-1.209-.66 1.622-.24 2.83-.12 3.125-.765.825-1.23 1.887-1.23 3.169 0 4.51 2.79 5.527 5.46 5.822-.345.294-.66.81-.765 1.577-.69.31-2.415.81-3.495-.973-.225-.354-.9-1.223-1.845-1.209-1.005.015-.405.56.015.781.51.28 1.095 1.327 1.23 1.666.24.663 1.02 1.93 4.035 1.385 0 .988.015 1.916.015 2.196 0 .31-.225.664-.825.56C3.303 21.374-.003 16.867 0 11.791 0 5.276 5.37 0 12 0z"></path></svg></a>
-    <a class="btn small" href="index.html#try">Try it</a>
   </nav>
 </div></header>
 <main id="main" class="wrap lines" tabindex="-1">
   <h1>What did your client say about AI?</h1>
-  <p class="intro">Pick the answer. You get the lines for your AI tool's own settings and a message for your client. You run nothing of ours, and this page sends nothing.</p>
+  <p class="intro">Pick the answer. Copy the lines into your AI tool. Send your client the message.</p>
+  <p class="small">You run no program of ours, and nothing you type leaves this page.</p>
 
 <noscript><p class="intro">This page needs JavaScript to write the lines. It runs only in your browser.</p></noscript>
 
@@ -82,12 +78,12 @@
   </form>
 
   <div class="out">
-    <section aria-labelledby="h-lines"><h2 id="h-lines">1. The lines</h2>
+    <section aria-labelledby="h-lines"><h2 id="h-lines">1. Set it</h2>
       <p id="where"></p>
       <div id="linesBox"><pre id="lines" tabindex="0" aria-label="The lines"></pre><button type="button" class="btn small" data-copy="lines">Copy the lines</button></div>
       <ul id="notes" class="notes"></ul>
     </section>
-    <section aria-labelledby="h-msg"><h2 id="h-msg">2. The message to your client</h2>
+    <section aria-labelledby="h-msg"><h2 id="h-msg">2. Tell your client</h2>
       <p>In your name. Change it as you like, then send it yourself.</p>
       <pre id="message" class="words-of" tabindex="0" aria-label="The message"></pre><button type="button" class="btn small" data-copy="message">Copy the message</button>
     </section>
@@ -102,7 +98,7 @@
       <li>It cannot show that no other AI was used.</li>
       <li>Nobody outside the two makers has used this page yet.</li>
     </ul>
-    <p>If your client asks for more than your word, <a href="index.html">Gatecheck</a> keeps a signed record that they can check themselves, without a network.</p>
+    <p>Your client asks for more than your word? We are making a signed record that a client can check without a network. It is in test mode and not on sale. <a href="docs.html#record">About the record</a></p>
   </section>
 </main>
 

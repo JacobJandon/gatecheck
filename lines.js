@@ -70,7 +70,7 @@ function clientMessage(tool, answer, closed, read, shutGit, machine = false) {
     const holds = tool === "claude"
       ? machine
         ? "In your project's folder, and in every folder inside it, Claude Code now stops my prompt before it goes out. Your files are closed to it from every folder on my machine."
-        : "In your project's folder, Claude Code now stops my prompt before it goes out. Nothing is sent to the AI model."
+        : "In your project's folder, Claude Code now stops my prompt before it goes out. In a test by the makers of these lines (Linux, one laptop) no request reached the AI model."
       : `I do not use ${name} in your project.`;
     return `${ANSWERS[answer]}\n\nHello,\n\nthat is ${answer === "no" ? "the answer I have set for your whole project" : "what I have set for your whole project: no AI until you say yes"}. ${holds}\n\n${tool === "claude" ? "What holds it: a few lines in Claude Code's own settings. I can show them to you." : tool === "cursor" ? "What holds it: my word, and a file that closes your project's files to Cursor's agent." : "What holds it: my word."}\n\nThe limits:\n${[...(tool === "copilot" ? limit.slice(1) : limit), ...(tool === "claude" ? [machine ? "They hold on my machine only." : "They hold when the tool is started in the top folder of your project, not in another folder."] : [])].map((l) => `- ${l}`).join("\n")}\n\n${reply}\n`;
   }
